@@ -965,3 +965,4 @@ read_from_file()
 
 Note – **If b is appended, then it will be the same operation with binary file data** ("rb+", "wb+","a+b" or "ab+", etc.)
 
+### Iterators and Generators
