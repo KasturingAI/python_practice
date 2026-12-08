@@ -1,13 +1,6 @@
-import json
-from pathlib import Path
+def string_op():
+    val = "python"
+    val = val.upper()
+    print(val)
 
-
-def read_from_file():
-    read_file = Path('inventory.json')
-    content = read_file.read_text('utf-8')
-    file_content = json.loads(content)
-    for key in file_content:
-        print(key)
-
-
-read_from_file()
+string_op()
