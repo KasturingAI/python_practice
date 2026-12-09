@@ -1167,3 +1167,4 @@ Answer → TypeError will occur when passing an instance to next() or a for-loop
 **5. Can a generator expression be subscripted (e.g., gen[0])?**
 Answer → No, generators are not subscriptable. You must use next() or a loop to access values.
 
+### Web Communication
