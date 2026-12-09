@@ -970,3 +970,200 @@ Note – **If b is appended, then it will be the same operation with binary file
 **Iterators** → These are the objects that act as the cursor and maintain the current position of the element being retrieved from the iterables.
 
 **Manual Iteration with `iter()` and `next()`**
+Iterating through `for` loop or using comprehension iteration loads entire elements of the iterables in-memory which consumes and block the python's runtime memory, so if accessing all the elements is not required we can go with the lazy loading of the elements from the iterables therefore we can use `iter()` to get the iterator and call `next()` to retrieve the elements one by one from the iterables. However, we need a mechanism to stop the iteration once the end of the iterables reached, to handle that scenario we have `StopIteration` error or singnal that marks the end of the iteration, and thus we can gracefully handle and stop calling `next()` over the iterator handle. Iterators are generally used to handle the large files where loading the entire file at once in-memory can crash the application, therefore, we use iterators and generators to iterate through all lines or chunks of the file and process them incrementally.
+```python
+def manual_iteration():
+    list_1 = [1,2,3,4,6,7,8]
+    iterator_handle = iter(list_1)
+    try:
+        while True:
+            print(next(iterator_handle),end=' ')
+    except StopIteration :
+        print('',end='\n')
+        print('End of the items in the List')
+
+if __name__ == '__main__':
+    manual_iteration()
+
+# O/P:
+#1 2 3 4 6 7 8
+#End of the items in the List
+```
+**Creating Custom iterator using `yield`**
+```python
+def counter(value):
+    print('Start Generating the Counter')
+    initial_value = 0
+    while initial_value < value:
+        yield initial_value
+        initial_value+=1
+    print('Finished Execution')
+
+if __name__ == '__main__':
+    itr = counter(3)
+    while True:
+        try:
+            print(f'Counter is at {next(itr)}')
+        except StopIteration:
+            break
+
+# O/P:
+# Start Generating the Counter
+# Counter is at 0
+# Counter is at 1
+# Counter is at 2
+# Finished Execution
+```
+**Comprehension Generator Expression**
+Similar to list comprehension we can create generator expression using `()` instead of `[]` that is used for list comprehension.
+```python
+def list_comphrehension():
+   list_1 = [1,2,3,4,5,6]
+   return [x*x for x in list_1]
+
+def generator_comprehension():
+   list_1 = [1,2,3,4,5,6]
+   return (x*x for x in list_1)
+
+
+if __name__ == '__main__':
+   print(f'Loading entire list in-memory {list_comphrehension()}')
+   gen_itr = generator_comprehension()
+   print('===============================================================')
+   print(f'Created a Generator Function {gen_itr}')
+   while True:
+      try:
+         print(f'Iterating through {next(gen_itr)}')
+      except StopIteration:
+         print('Processing completed one-by-one')
+         break
+
+#O/P:
+#Loading entire list in-memory [1, 4, 9, 16, 25, 36]
+#===============================================================
+#Created a Generator Function <generator object generator_comprehension.<locals>.<genexpr> at 0x10dc5c110>
+#Iterating through 1
+#Iterating through 4
+#Iterating through 9
+#Iterating through 16
+#Iterating through 25
+#Iterating through 36
+#Processing completed one-by-one
+```
+**Chaining Generators for a real-world scenario**
+In practice or in any enterprise application, it is always required to process the iterables in chained form. For example – Suppose we have a raw text which is significantly large, to apply operations like `split()`, `trim()`, converting to numbers and squaring them using a list could be spiked on the runtime memory of the python, therfore we can use generators where will be split and perform all the operations one by one loading the text in memory.
+```python
+import sys
+
+raw_text = "  10,  20,  bad_data, 30,  45,  60,  bad_data, 75,  90,  100,  15,  bad_data,  25,  35, 50,  65,  80,  bad_data, 95,  110,  120,  135,  bad_data, 150,  165,  180,  195,  bad_data, 210,  225,  240,  bad_data,  255,  270, 285,  300,  315,  bad_data, 330,  345,  360,  375,  bad_data, 390,  405,  420,  435,  bad_data, 450,  465,  480,  bad_data,  495,  510, 525,  540,  555,  bad_data, 570,  585,  600,  615,  bad_data, 630,  645,  660,  675,  bad_data, 690,  705,  720,  bad_data,  735,  750, 765,  780,  795,  bad_data, 810,  825,  840,  855,  bad_data, 870,  885,  900,  915,  bad_data, 930,  945,  960,  bad_data,  975,  990, 1005,  1020,  1035,  bad_data, 1050,  1065,  1080,  1095,  bad_data, 1110,  1125,  1140,  1155,  bad_data, 1170,  1185,  1200,  bad_data,  1215,  1230, 1245,  1260,  1275,  bad_data, 1290,  1305,  1320,  1335,  bad_data, 1350,  1365,  1380,  1395,  bad_data, 1410,  1425,  1440,  bad_data,  1455,  1470, 1485,  1500,  1515,  bad_data, 1530,  1545,  1560,  1575,  bad_data, 1590,  1605,  1620,  1635,  bad_data, 1650,  1665,  1680,  bad_data,  1695,  1710, 1725,  1740,  1755,  bad_data, 1770,  1785,  1800,  1815,  bad_data, 1830,  1845,  1860,  1875,  bad_data, 1890,  1905,  1920,  bad_data,  1935,  1950, 1965,  1980,  1995,  bad_data, 2010,  2025,  2040,  2055,  bad_data, 2070,  2085,  2100,  2115,  bad_data, 2130,  2145,  2160,  bad_data,  2175,  2190, 2205,  2220,  2235,  bad_data, 2250,  2265,  2280,  2295,  bad_data, 2310,  2325,  2340,  2355,  bad_data, 2370,  2385,  2400,  bad_data,  2415,  2430, 2445,  2460,  2475,  bad_data, 2490,  2505,  2520,  2535,  bad_data, 2550,  2565,  2580,  2595,  bad_data, 2610,  2625,  2640,  bad_data,  2655,  2670, 2685,  2700,  2715,  bad_data, 2730,  2745,  2760,  2775,  bad_data, 2790,  2805,  2820,  2835,  bad_data, 2850,  2865,  2880,  bad_data,  2895,  2910, 2925,  2940,  2955,  bad_data, 2970,  2985,  3000,  3015,  bad_data, 3030,  3045,  3060,  3075,  bad_data, 3090,  3105,  3120,  bad_data,  3135,  3150, 3165,  3180,  3195,  bad_data, 3210,  3225,  3240,  3255,  bad_data, 3270,  3285,  3300,  3315,  bad_data, 3330,  3345,  3360,  bad_data,  3375,  3390, 3405,  3420,  3435,  bad_data, 3450,  3465,  3480,  3495,  bad_data, 3510,  3525,  3540,  3555,  bad_data, 3570,  3585,  3600,  bad_data,  3615,  3630, 3645,  3660,  3675,  bad_data, 3690,  3705,  3720,  3735,  bad_data, 3750,  3765,  3780,  3795,  bad_data, 3810,  3825,  3840,  bad_data,  3855,  3870, 3885,  3900,  3915,  bad_data, 3930,  3945,  3960,  3975,  bad_data, 3990,  4005,  4020,  4035,  bad_data, 4050,  4065,  4080,  bad_data,  4095,  4110, 4125,  4140,  4155,  bad_data, 4170,  4185,  4200,  4215,  bad_data, 4230,  4245,  4260,  4275,  bad_data, 4290,  4305,  4320,  bad_data,  4335,  4350, 4365,  4380,  4395,  bad_data, 4410,  4425,  4440,  4455,  bad_data, 4470,  4485,  4500,  4515,  bad_data, 4530,  4545,  4560,  bad_data,  4575,  4590, 4605,  4620,  4635,  bad_data, 4650,  4665,  4680,  4695,  bad_data, 4710,  4725,  4740,  4755,  bad_data, 4770,  4785,  4800,  bad_data,  4815,  4830, 4845,  4860,  4875,  bad_data, 4890,  4905,  4920,  4935,  bad_data, 4950,  4965,  4980,  4995,  bad_data, 5010,  5025,  5040,  bad_data,  5055,  5070, 5085,  5100  "
+def chaining_list():
+   parsed_list = raw_text.split(',')
+   formatted_list = [x.strip() for x in parsed_list]
+   number_list = [x for x in formatted_list if x.isnumeric()]
+   sq_list = [int(x)*int(x) for x in number_list]
+   return sq_list
+
+def chaining_generators():
+   parsed_list = raw_text.split(',')
+   formatted_gen = (x.strip() for x in parsed_list)
+   num_gen = (x for x in formatted_gen if x.isnumeric())
+   sq_list = (int(x) * int(x) for x in num_gen)
+   return sq_list
+
+if __name__ == '__main__':
+   res_from_list = chaining_list()
+   res_from_gen = chaining_generators()
+   print(f'#Size of List {sys.getsizeof(res_from_list)}')
+   print(f'#Size of Generator {sys.getsizeof(res_from_gen)}')
+   print(f'#Result from List {res_from_list}')
+   print(f'#Result from Generator ',end='')
+   while True:
+      try:
+         print(next(res_from_gen),end=' ')
+      except StopIteration:
+         break
+
+
+# O/P:
+#Size of List 2872
+#Size of Generator 224
+#Result from List [100, 400, 900, 2025, 3600, 5625, 8100, 10000, 225, 625, 1225, 2500, 4225, 6400, 9025, 12100, 14400, 18225, 22500, 27225, 32400, 38025, 44100, 50625, 57600, 65025, 72900, 81225, 90000, 99225, 108900, 119025, 129600, 140625, 152100, 164025, 176400, 189225, 202500, 216225, 230400, 245025, 260100, 275625, 291600, 308025, 324900, 342225, 360000, 378225, 396900, 416025, 435600, 455625, 476100, 497025, 518400, 540225, 562500, 585225, 608400, 632025, 656100, 680625, 705600, 731025, 756900, 783225, 810000, 837225, 864900, 893025, 921600, 950625, 980100, 1010025, 1040400, 1071225, 1102500, 1134225, 1166400, 1199025, 1232100, 1265625, 1299600, 1334025, 1368900, 1404225, 1440000, 1476225, 1512900, 1550025, 1587600, 1625625, 1664100, 1703025, 1742400, 1782225, 1822500, 1863225, 1904400, 1946025, 1988100, 2030625, 2073600, 2117025, 2160900, 2205225, 2250000, 2295225, 2340900, 2387025, 2433600, 2480625, 2528100, 2576025, 2624400, 2673225, 2722500, 2772225, 2822400, 2873025, 2924100, 2975625, 3027600, 3080025, 3132900, 3186225, 3240000, 3294225, 3348900, 3404025, 3459600, 3515625, 3572100, 3629025, 3686400, 3744225, 3802500, 3861225, 3920400, 3980025, 4040100, 4100625, 4161600, 4223025, 4284900, 4347225, 4410000, 4473225, 4536900, 4601025, 4665600, 4730625, 4796100, 4862025, 4928400, 4995225, 5062500, 5130225, 5198400, 5267025, 5336100, 5405625, 5475600, 5546025, 5616900, 5688225, 5760000, 5832225, 5904900, 5978025, 6051600, 6125625, 6200100, 6275025, 6350400, 6426225, 6502500, 6579225, 6656400, 6734025, 6812100, 6890625, 6969600, 7049025, 7128900, 7209225, 7290000, 7371225, 7452900, 7535025, 7617600, 7700625, 7784100, 7868025, 7952400, 8037225, 8122500, 8208225, 8294400, 8381025, 8468100, 8555625, 8643600, 8732025, 8820900, 8910225, 9000000, 9090225, 9180900, 9272025, 9363600, 9455625, 9548100, 9641025, 9734400, 9828225, 9922500, 10017225, 10112400, 10208025, 10304100, 10400625, 10497600, 10595025, 10692900, 10791225, 10890000, 10989225, 11088900, 11189025, 11289600, 11390625, 11492100, 11594025, 11696400, 11799225, 11902500, 12006225, 12110400, 12215025, 12320100, 12425625, 12531600, 12638025, 12744900, 12852225, 12960000, 13068225, 13176900, 13286025, 13395600, 13505625, 13616100, 13727025, 13838400, 13950225, 14062500, 14175225, 14288400, 14402025, 14516100, 14630625, 14745600, 14861025, 14976900, 15093225, 15210000, 15327225, 15444900, 15563025, 15681600, 15800625, 15920100, 16040025, 16160400, 16281225, 16402500, 16524225, 16646400, 16769025, 16892100, 17015625, 17139600, 17264025, 17388900, 17514225, 17640000, 17766225, 17892900, 18020025, 18147600, 18275625, 18404100, 18533025, 18662400, 18792225, 18922500, 19053225, 19184400, 19316025, 19448100, 19580625, 19713600, 19847025, 19980900, 20115225, 20250000, 20385225, 20520900, 20657025, 20793600, 20930625, 21068100, 21206025, 21344400, 21483225, 21622500, 21762225, 21902400, 22043025, 22184100, 22325625, 22467600, 22610025, 22752900, 22896225, 23040000, 23184225, 23328900, 23474025, 23619600, 23765625, 23912100, 24059025, 24206400, 24354225, 24502500, 24651225, 24800400, 24950025, 25100100, 25250625, 25401600, 25553025, 25704900, 25857225, 26010000]
+#Result from Generator 100 400 900 2025 3600 5625 8100 10000 225 625 1225 2500 4225 6400 9025 12100 14400 18225 22500 27225 32400 38025 44100 50625 57600 65025 72900 81225 90000 99225 108900 119025 129600 140625 152100 164025 176400 189225 202500 216225 230400 245025 260100 275625 291600 308025 324900 342225 360000 378225 396900 416025 435600 455625 476100 497025 518400 540225 562500 585225 608400 632025 656100 680625 705600 731025 756900 783225 810000 837225 864900 893025 921600 950625 980100 1010025 1040400 1071225 1102500 1134225 1166400 1199025 1232100 1265625 1299600 1334025 1368900 1404225 1440000 1476225 1512900 1550025 1587600 1625625 1664100 1703025 1742400 1782225 1822500 1863225 1904400 1946025 1988100 2030625 2073600 2117025 2160900 2205225 2250000 2295225 2340900 2387025 2433600 2480625 2528100 2576025 2624400 2673225 2722500 2772225 2822400 2873025 2924100 2975625 3027600 3080025 3132900 3186225 3240000 3294225 3348900 3404025 3459600 3515625 3572100 3629025 3686400 3744225 3802500 3861225 3920400 3980025 4040100 4100625 4161600 4223025 4284900 4347225 4410000 4473225 4536900 4601025 4665600 4730625 4796100 4862025 4928400 4995225 5062500 5130225 5198400 5267025 5336100 5405625 5475600 5546025 5616900 5688225 5760000 5832225 5904900 5978025 6051600 6125625 6200100 6275025 6350400 6426225 6502500 6579225 6656400 6734025 6812100 6890625 6969600 7049025 7128900 7209225 7290000 7371225 7452900 7535025 7617600 7700625 7784100 7868025 7952400 8037225 8122500 8208225 8294400 8381025 8468100 8555625 8643600 8732025 8820900 8910225 9000000 9090225 9180900 9272025 9363600 9455625 9548100 9641025 9734400 9828225 9922500 10017225 10112400 10208025 10304100 10400625 10497600 10595025 10692900 10791225 10890000 10989225 11088900 11189025 11289600 11390625 11492100 11594025 11696400 11799225 11902500 12006225 12110400 12215025 12320100 12425625 12531600 12638025 12744900 12852225 12960000 13068225 13176900 13286025 13395600 13505625 13616100 13727025 13838400 13950225 14062500 14175225 14288400 14402025 14516100 14630625 14745600 14861025 14976900 15093225 15210000 15327225 15444900 15563025 15681600 15800625 15920100 16040025 16160400 16281225 16402500 16524225 16646400 16769025 16892100 17015625 17139600 17264025 17388900 17514225 17640000 17766225 17892900 18020025 18147600 18275625 18404100 18533025 18662400 18792225 18922500 19053225 19184400 19316025 19448100 19580625 19713600 19847025 19980900 20115225 20250000 20385225 20520900 20657025 20793600 20930625 21068100 21206025 21344400 21483225 21622500 21762225 21902400 22043025 22184100 22325625 22467600 22610025 22752900 22896225 23040000 23184225 23328900 23474025 23619600 23765625 23912100 24059025 24206400 24354225 24502500 24651225 24800400 24950025 25100100 25250625 25401600 25553025 25704900 25857225 26010000
+```
+**Building Custom Iterators** is invaluable in a real-world scenario, for example → Creating an iterator to get the data ranges starting from start to end date incrementally, creating the list of dates will be causing a huge memory spike and can't be useful to have all at once rather it would be more useful if created incrementally when needed one.
+We have two dunder methods that can be used to create an iterator, i.e., `__iter__(self)` and `__next__(self)`
+```python
+import datetime
+from datetime import timedelta
+
+
+class DateRange:
+
+   def __init__(self, start, end):
+      self.current = start
+      self.end = end
+
+   def __iter__(self):
+      return self
+
+   def __next__(self):
+      if self.current >= self.end:
+         raise StopIteration
+      current = datetime.datetime.strptime(self.current,'%Y-%m-%d')
+      self.current = datetime.datetime.strftime(current + timedelta(days=1),'%Y-%m-%d')
+      return current
+
+if __name__ == '__main__':
+   date_range_itr = DateRange('2026-12-01','2026-12-09')
+   print(f'#Range Iterator {date_range_itr}')
+   try:
+      while True:
+         print(f'#Date is {next(date_range_itr)}')
+   except StopIteration:
+      print('#Completed')
+
+# O/P
+#Range Iterator <__main__.DateRange object at 0x10be21bd0>
+#Date is 2026-12-01 00:00:00
+#Date is 2026-12-02 00:00:00
+#Date is 2026-12-03 00:00:00
+#Date is 2026-12-04 00:00:00
+#Date is 2026-12-05 00:00:00
+#Date is 2026-12-06 00:00:00
+#Date is 2026-12-07 00:00:00
+#Date is 2026-12-08 00:00:00
+#Completed
+```
+
+**Important Questions**
+**1. Review the following code:**
+```python
+data = [1, 2, 3]
+it = iter(data)
+print(next(it))
+print(next(data))
+```
+Answer → Prints 1 then raises TypeError. `next(it)` works because it is an iterator created by iter(data). `next(data)` fails because the list object is not an iterator.
+**2. Review the following code:**
+```python
+def counter():
+    x = 0
+    while True:
+        x += 1
+        yield x
+
+c = counter()
+val1 = next(c)
+val2 = next(c)
+```
+Answer → x holds value 2 and persists in memory. The generator paused after incrementing to 2 and yielding it. The variable x stays alive as long as c exists.
+
+**3. We want to yield values from a list item inside a generator. Which syntax is the most concise equivalent to for x in items: yield x?**
+Answer → yield from items. `yield` from delegates iteration to the sub-iterator (the list), yielding items one by one.
+
+***4. What is the primary risk of implementing __iter__ but forgetting to implement __next__ in a class intended to be an iterator?**
+Answer → TypeError will occur when passing an instance to next() or a for-loop. `iter(obj)` (called by the loop) expects obj to be an iterator, but if __next__ is missing, Python doesn’t treat it as a valid iterator (unless it’s an iterable container returning a separate iterator). If you claimed it’s an iterator by returning self in __iter__, the loop will crash when it tries to call next().
+
+**5. Can a generator expression be subscripted (e.g., gen[0])?**
+Answer → No, generators are not subscriptable. You must use next() or a loop to access values.
+
