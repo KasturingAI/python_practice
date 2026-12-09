@@ -567,7 +567,7 @@ if __name__ == '__main__':
 ```
 
 ### Inheritance, Overriding, and Overloading 
-Inheritance can be defined as extending and re-suing the behaviour of one class into another class. 
+Inheritance can be defined as extending and re-suing the behavior of one class into another class. 
 ```python
 class Vehicle:
 
@@ -966,3 +966,7 @@ read_from_file()
 Note – **If b is appended, then it will be the same operation with binary file data** ("rb+", "wb+","a+b" or "ab+", etc.)
 
 ### Iterators and Generators
+**Iterables** → These are the data containers that contain a group of data, but there is no mechanism to track the position of the data itself. 
+**Iterators** → These are the objects that act as the cursor and maintain the current position of the element being retrieved from the iterables.
+
+**Manual Iteration with `iter()` and `next()`**
