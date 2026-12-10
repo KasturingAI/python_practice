@@ -1347,6 +1347,33 @@ print(get_records(1))
 ```
 
 ### Modules and Packages
+**Packages and __init__.py**
+Modules in python can be defined as the group of functionality packaged under a single file and group of such modules together lies under same path directory is known as packages, we use `__init__` for marking the normal package as importable python package that can be used in any of the foreign modules or another package.
+```shell
+motor
+|- __init__.py
+|- drive_module.py
+|- display_module.py
+|- engine_module.py
+```
+Usage of `__init__.py` file:
+
+| Usage | Description | Usage Example |
+| --- | ---|----|
+|Entry Point | `__init__.py` acts as a entry point of the python's package and it is the first file that gets executed during the python invocation.| ```python #__init__.py MODEL_ID=939383883``` this variable can be used in any of the python module defined under this package. ```python #drive_module.py print(MODEL_ID)```|
+|Exposing Clean Interface | `__init__.py` creates a facade, where it exposes the modules with the clear name, so that in case the actual modules name changes in future it just needs to be udpated in the `__init__.py` and no consumers would get impacted due to this change as name of the module alias is not changing. | ```python from drive_module.two_wheeler import two_wheel_drive from engine_module.four_stroke_engine import car_module``` |
+|Controlling Export from the Module | Using `__all__ = []` in `__init__.py` developers can control the modules that needs to be exposed, the modules defined under `__all__ = ['two_wheel_drive']`, therefore only "two_wheel_drive" object will be shared by the expternal users | |
+
+**Dot Environment File**
+Using `python-dotevn` package we can use `os.environ[]` and `os.getenv(variable, default)`, the file needs to be defined at the root folder `.env` file.
+```shell
+pip install python-dotenv
+src
+|-motor
+  |- drive_module # Any environ variable defined under `.env` can be accessed in the module.
+  |- engine_module # Any environ variable defined under `.env` can be accessed in the module.
+|-.env
+```
 
 
-
+### Concurrency and Parallelism
