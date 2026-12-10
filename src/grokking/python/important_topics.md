@@ -1168,3 +1168,185 @@ Answer → TypeError will occur when passing an instance to next() or a for-loop
 Answer → No, generators are not subscriptable. You must use next() or a loop to access values.
 
 ### Web Communication
+Web Communication is a structured network built on client-server architecture, where client entity sends the request through the browser for processing at the server side, and server process the client's request and prepare the response and send back to the client as result of the request.
+```mermaid
+sequenceDiagram
+    participant A as Client
+    participant B as Server
+    A ->> B : Client's Request
+    B ->> A : Server Response
+```
+**GET and POST request**
+**GET** → This request type is desinged for read-only mode where the client sends the request to the server to retrieve any information without modifying any data on the server end.
+
+| Arguments | Syntax | Description | Response handling |
+|---- | ---- | ----| --- |
+| URL | request.get(url) | Method call invoke the GET Api from the server and return the response | response.status_code, response.json() -> python dictionary |
+| params | request.get(url, params={'id':1}) | Method call invoke GET Api from the server with the query parameters and return the response, it creates the request URL nd append the params value as `https://url?id=1` | response.status_code, response.json() -> python dictionary |
+| headers | request.get(url, headers={'Accept':"application/json"}) | Method call invoke the GET Api from the server and pass the header arfuments in the url, `https://url?Accept=application/json` | response.status_code , response.json() -> python dictionary |
+|timeout | request.get(url, timeout=2) | `timeout` is used to pass the additional information over the network, so that if the server is unable to respond to the request within the timeout threshold then that request will be stalled and return with HTTP Error code (500) | |
+
+
+
+```python
+# GET REQUEST
+import requests
+
+def send_get_request():
+   url = "https://jsonplaceholder.typicode.com/posts/1"
+   response = requests.get(url)
+   print(response.status_code)
+   print(response.text)
+
+send_get_request()
+"""""
+O/P: -
+200
+{
+  "userId": 1,
+  "id": 1,
+  "title": "sunt aut facere repellat provident occaecati excepturi optio reprehenderit",
+  "body": "quia et suscipit\nsuscipit recusandae consequuntur expedita et cum\nreprehenderit molestiae ut ut quas totam\nnostrum rerum est autem sunt rem eveniet architecto"
+}
+"""
+```
+
+**POST** → This request type is for making updates over the data on the server side and get the updated response post the modification is made on the server side. POST request typically contains URL, payload as a request body and header params to pass non-sensitive additional information to the server from client.
+
+| Arguments | Syntax | Description | Response handling |
+|---- | ---- | ----| --- |
+|URL | request.post(url) | Send the request to the Server for modifying the data to the server and get the response | response.status_code, response.json() -> Python dictionary |
+|json| request.post(url, json={"user_id":1,"age":34}) | Sends request to the server with url and body to retrieve additional parameters from the URL at the server end to perform modification | response.status_code, response.json() -> Returns Python Dictionary |
+|timeout | request.get(url, timeout=2) | `timeout` is used to pass the additional information over the network, so that if the server is unable to respond to the request within the timeout threshold then that request will be stalled and return with HTTP Error code (500) | |
+```python
+import requests
+
+def send_post_request():
+    url = 'https://jsonplaceholder.typicode.com/posts'
+    new_post = {
+        "title": "Learning Python",
+        "body": "Requests make API interaction simple.",
+        "userId": 1
+    }
+
+    response =requests.post(url,json=new_post)
+    print(response.status_code)
+    print(response.json())
+send_post_request()
+"""""
+O/P:
+201
+{'title': 'Learning Python', 'body': 'Requests make API interaction simple.', 'userId': 1, 'id': 101}
+"""
+```
+**Network Error and Resilience**
+In case of any network failure, if the request is sent to the server over a network and if there is no `timeout` is defined at the request side from client, then the client will be left with waiting indefinitely for the response from the server and will other process post response will be stalled or halted, this is known as Zombie process.To avoid such scenario, client must send the `timeout` keyword argument during request, so that if the response is not received with the timeout threshold then client can get the appropiate response code and take necessary action on it.
+As a next step, client must handle the request and implement retries and exponential back-off so that after certain retires if the resonse is still not received then it can be reported as network failure.
+```python
+import time
+
+import requests
+
+def fetch_data_with_retries(url, timeout=3, attempts=3):
+    initial_attempt = 0
+    while initial_attempt < attempts:
+        try:
+            response = requests.get(url, timeout=timeout)
+            response.raise_for_status() # this is the special handling for raising an Exception due to timed-out
+            return response.json()
+        except (requests.exceptions.ConnectionError, requests.exceptions.ConnectTimeout, requests.exceptions.Timeout, requests.exceptions.HTTPError):
+            initial_attempt += 1
+            wait_time = 2 ** initial_attempt
+            print(f'Waiting for {wait_time} seconds for server to respond attempt {initial_attempt} out of {attempts}')
+            time.sleep(wait_time)
+    print('All Attemps exhausted')
+    return None
+
+fetch_data_with_retries("https://httpbin.org/status/503",3,4)
+""""
+O/P:
+Waiting for 2 seconds for server to respond attempt 1 out of 4
+Waiting for 4 seconds for server to respond attempt 2 out of 4
+Waiting for 8 seconds for server to respond attempt 3 out of 4
+Waiting for 16 seconds for server to respond attempt 4 out of 4
+All Attemps exhausted
+"""
+```
+**Important Questions**
+**1. Which statement below accurately describes the distinction between GET and POST methods in terms of safety and idempotency, according to HTTP standards?**
+Answer -> GET is safe and idempotent; POST is neither safe nor idempotent.
+GET requests are “safe” (read-only, no server state change) and “idempotent” (multiple identical requests yield the same result). POST is generally considered neither: it modifies server state (unsafe) and submitting the same POST twice may create duplicate resources (not idempotent).
+
+### SQLLite
+```python
+import sqlite3
+
+from aiosqlite import cursor
+
+db_connection = sqlite3.connect('inventory_db')
+
+def create_table():
+    cursor = db_connection.cursor()
+    cursor.execute(
+        """
+        CREATE TABLE EMPLOYEE(
+                                 id INTEGER PRIMARY KEY,
+                                 name TEXT,
+                                 department TEXT,
+                                 salary REAL
+        );
+        """
+    )
+    print(f'Table creation successful')
+    db_connection.commit()
+    db_connection.close()
+
+def insert_records(records):
+    cursor = db_connection.cursor()
+    cursor.executemany(
+        """
+        insert into EMPLOYEE (id,name,department,salary) values (?,?,?,?)
+        """,
+        records
+    )
+    records = cursor.rowcount
+    print(f'{records} inserted Successfully in Employee table')
+    db_connection.commit()
+    db_connection.close()
+
+def get_records(criteria):
+    cursor = db_connection.cursor()
+    cursor.execute(
+        """
+        select id,name,department,salary from EMPLOYEE where id = ?
+        """,
+        (criteria,)
+    )
+    res = cursor.fetchall()[0]
+    return res
+def update(update_value,criteria):
+    cursor = db_connection.cursor()
+    cursor.execute(
+        """
+        update EMPLOYEE set salary = ? where id = ? 
+        """,
+        (update_value,criteria)
+    )
+    db_connection.commit()
+    return cursor.rowcount
+#insert_records([(1,'Rohit Raj','Engineering',10000000.00),(2,'Pooja','Engineering',10000000.00)])
+#create_table()
+#print(get_records(1))
+print(f'{update(200000000.00,1)} rows updated succcessfully')
+print(get_records(1))
+
+"""
+1 rows updated succcessfully
+(1, 'Rohit Raj', 'Engineering', 200000000.0)
+"""
+```
+
+### Modules and Packages
+
+
+
