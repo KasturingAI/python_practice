@@ -1168,7 +1168,7 @@ Answer → TypeError will occur when passing an instance to next() or a for-loop
 Answer → No, generators are not subscriptable. You must use next() or a loop to access values.
 
 ### Web Communication
-Web Communication is a structured network built on client-server architecture, where client entity sends the request through the browser for processing at the server side, and server process the client's request and prepare the response and send back to the client as result of the request.
+Web Communication is a structured network built on client-server architecture, where client entity sends the request through the browser for processing at the server side, and server processes the client's request and prepare the response and send back to the client as a result of the request.
 ```mermaid
 sequenceDiagram
     participant A as Client
@@ -1206,12 +1206,12 @@ O/P: -
   "userId": 1,
   "id": 1,
   "title": "sunt aut facere repellat provident occaecati excepturi optio reprehenderit",
-  "body": "quia et suscipit\nsuscipit recusandae consequuntur expedita et cum\nreprehenderit molestiae ut ut quas totam\nnostrum rerum est autem sunt rem eveniet architecto"
+  "body": "quia et suscipit\nsuscipit recusandae consequuntur expedita et cum\nreprehenderit molestiae ut ut quas totam\nnostrum rerum est autem sunt rem eveniet architect"
 }
 """
 ```
 
-**POST** → This request type is for making updates over the data on the server side and get the updated response post the modification is made on the server side. POST request typically contains URL, payload as a request body and header params to pass non-sensitive additional information to the server from client.
+**POST** → This request type is for making updates over the data on the server side and get the updated response post the modification is made on the server side. POST-request typically contains URL, payload as a request body, and header params to pass non-sensitive additional information to the server from the client.
 
 | Arguments | Syntax | Description | Response handling |
 |---- | ---- | ----| --- |
@@ -1241,7 +1241,7 @@ O/P:
 ```
 **Network Error and Resilience**
 In case of any network failure, if the request is sent to the server over a network and if there is no `timeout` is defined at the request side from client, then the client will be left with waiting indefinitely for the response from the server and will other process post response will be stalled or halted, this is known as Zombie process.To avoid such scenario, client must send the `timeout` keyword argument during request, so that if the response is not received with the timeout threshold then client can get the appropiate response code and take necessary action on it.
-As a next step, client must handle the request and implement retries and exponential back-off so that after certain retires if the resonse is still not received then it can be reported as network failure.
+As a next step, the client must handle the request and implement retries and exponential back-off so that after certain retiring if the response is still not received, then it can be reported as network failure.
 ```python
 import time
 
@@ -1259,7 +1259,7 @@ def fetch_data_with_retries(url, timeout=3, attempts=3):
             wait_time = 2 ** initial_attempt
             print(f'Waiting for {wait_time} seconds for server to respond attempt {initial_attempt} out of {attempts}')
             time.sleep(wait_time)
-    print('All Attemps exhausted')
+    print('All Attempts exhausted')
     return None
 
 fetch_data_with_retries("https://httpbin.org/status/503",3,4)
@@ -1269,13 +1269,13 @@ Waiting for 2 seconds for server to respond attempt 1 out of 4
 Waiting for 4 seconds for server to respond attempt 2 out of 4
 Waiting for 8 seconds for server to respond attempt 3 out of 4
 Waiting for 16 seconds for server to respond attempt 4 out of 4
-All Attemps exhausted
+All Attempts exhausted
 """
 ```
 **Important Questions**
 **1. Which statement below accurately describes the distinction between GET and POST methods in terms of safety and idempotency, according to HTTP standards?**
 Answer -> GET is safe and idempotent; POST is neither safe nor idempotent.
-GET requests are “safe” (read-only, no server state change) and “idempotent” (multiple identical requests yield the same result). POST is generally considered neither: it modifies server state (unsafe) and submitting the same POST twice may create duplicate resources (not idempotent).
+GET requests are “safe” (read-only, no server state change) and “idempotent” (multiple identical requests yield the same result). POST is generally considered neither: it modifies the server state (unsafe), and submitting the same POST twice may create duplicate resources (not idempotent).
 
 ### SQLLite
 ```python
@@ -1337,11 +1337,11 @@ def update(update_value,criteria):
 #insert_records([(1,'Rohit Raj','Engineering',10000000.00),(2,'Pooja','Engineering',10000000.00)])
 #create_table()
 #print(get_records(1))
-print(f'{update(200000000.00,1)} rows updated succcessfully')
+print(f'{update(200000000.00,1)} rows updated successfully')
 print(get_records(1))
 
 """
-1 rows updated succcessfully
+1 rows updated successfully
 (1, 'Rohit Raj', 'Engineering', 200000000.0)
 """
 ```
@@ -1377,3 +1377,218 @@ src
 
 
 ### Concurrency and Parallelism
+**Concurrency** is the ability of a program to handle multiple tasks in overlapping intervals using a single CPU core. A Process runs, and it handles the multiple tasks one-by-one so that if one task is computing or waiting, it immediately picks another task for processing after saving the current state of the previous or first task.
+**Parallelism** is the ability of a program to run in parallel in two different cores of CPU so that one process handles one task and another process handles another task in parallel. Both the tasks will be executing and waiting or processing in parallel; therefore, the first process never intervenes into another process.
+```mermaid
+flowchart TD
+    A['CPU'] --> |Single Core| B['TASK A']
+    B --> |Task A is waiting or computing| C['TASK B']
+    C --> |TASK B is waiting or computing| B
+    B --> |TASK A is waiting or computing| C
+    B --> |TASK A Completed| D['OUTPUT']
+    C --> |TASK B Completed| D
+```
+
+```mermaid
+flowchart TD
+    A['CPU'] --> |Core A| B['TASK A']
+    A --> |Core B| C['TASK B']
+    C --> |TASK B Completed| D['OUTPUT B']
+    B --> |TASK A Completed| E['OUTPUT A']
+```
+**Workloads** There are two types of workloads:
+1. I/O bound → It is a workload where the process waiting for the external input or trigger, in this type of workloads CPU core sits ideal and waits for the external interference. 
+2. CPU-bound → It is a workload where the process is computing and using CPU cores to transform the input and compute the output, this is the state where CPU cores actually getting used by the process and not sits ideal.
+
+**Multi-threading with threading**
+Threads are the sub-process that runs within a single process or single core of CPU and consumes shared resources within the process. 
+
+|Method | Syntax | Description | Example |
+| --- | --- | ---- | ---- |
+|threading.Thread | threading.Thread(target=function_to_be_invoked, args=(function_args,)) | `threading.Thread` library is used to create a thread in python | ```python threading.Thread(target=sumulate_run,args=(1,2,3))```|
+|threading.Thread().start() | threading.Thread(target=function_to_be_invoked, args=(function_args,)).start() | `start()` is used to start the current thread under the main program execution and starting twice the thread will throw runtime exception('thread can be started only once') | ```python thread.Thread(target=sumulate_run, args=(1,2,3)).start()``` |
+|threading.Thread().join() | | `join()` is used to mark the thread to be completed first befroe the `main` thread runs, in this case the main thread will wait for the current executing thread to be completed | |
+
+```python
+from threading import Thread, current_thread
+import time
+
+
+def simulate_run(value):
+    print(f'Running {current_thread().name} and processing value {value}',end='\n')
+    time.sleep(1)
+    print()
+    print(f'Running {current_thread().name} and completed value {value}',end='\n')
+
+def all_processing_completed():
+    print('All Processing is Completed from all threads')
+
+thread1 = Thread(target=simulate_run,args=(1,))
+thread2 = Thread(target=simulate_run,args=(2,))
+thread2.start()
+thread1.start()
+thread2.join()
+#thread1.join()
+all_processing_completed()
+
+"""
+O/P: -
+Running Thread-2 (simulate_run) and processing value 2
+Running Thread-1 (simulate_run) and processing value 1
+
+Running Thread-2 (simulate_run) and completed value 2
+All Processing is Completed from all threads
+
+Running Thread-1 (simulate_run) and completed value 1
+"""
+```
+**Note -> In the above example, main thread will wait for the thread2 completion, once thread 2 is completed the main thread will resume its processing without waiting for the threadA to be completed, as only thread B is invoking join.**
+
+**GIL (Global Interpreter Lock)**
+GIL is a lock at the interpreter level that allows only one thread to execute the python bytecode. As a consequences the python library is executing a single bytecode at a time, which make it non-compatible to execute CPU-bound workloads as one thread will execute the workload using single core at once for the applied resources (Single Processing and multi-threading) - where single CPU is core is used however multiple threads can run the single bytecode at a time.
+
+**Shared resources and Synchronization**
+In python multithreading where multiple threads uses same resource, therefore a situation can occurs when multiple threads can access the resource at the same time and get the inconsistent result due to each other's intervention and may leads to dead-lock where one thread will wait for another and vice-versa.
+To resolve this we use `threading.Lock()` with context manager, that lock the shared resources so that if one thread needs to access that resource then it has to aquire the lock first and process it and in the meantime if another thread comes in for processing it will find the lock is already aquired by the another thread therefore it will wait for the lock to get released and then process the next instance of the resource by reading the latest result.
+```python
+from threading import Lock, Thread, current_thread
+import time
+counter = 0
+curr_lock = Lock()
+def increment_counter_without_lock():
+   global counter
+   print(f'Resource is aquired by {current_thread().name} and incrementing value of Counter = {counter} + 1')
+   time.sleep(5)
+   counter += 1
+   print(f'Counter is incremented to {counter} by thread {current_thread().name}')
+
+def increment_counter_with_lock():
+   global counter
+   with curr_lock:
+      print(f'Resource is aquired by {current_thread().name} and incrementing value of Counter = {counter} + 1')
+      time.sleep(0.5)
+      counter += 1
+      print(f'Counter is incremented to {counter} by thread {current_thread().name}')
+   print(f'Resource is released by {current_thread().name}')
+
+def completion_of_result():
+   global counter
+   print(f'Finally all threads executed and value of counter is {counter}')
+if __name__ == '__main__':
+   threads = []
+   for i in range(5):
+      thread = Thread(target=increment_counter_without_lock)
+      threads.append(thread)
+      thread.start()
+   for thread in threads:
+      thread.join()
+
+   completion_of_result()
+
+"""
+O/P: (WIthout Lock)
+Resource is aquired by Thread-1 (increment_counter_without_lock) and incrementing value of Counter = 0 + 1
+Resource is aquired by Thread-2 (increment_counter_without_lock) and incrementing value of Counter = 0 + 1
+Resource is aquired by Thread-3 (increment_counter_without_lock) and incrementing value of Counter = 0 + 1
+Resource is aquired by Thread-4 (increment_counter_without_lock) and incrementing value of Counter = 0 + 1
+Resource is aquired by Thread-5 (increment_counter_without_lock) and incrementing value of Counter = 0 + 1
+Counter is incremented to 1 by thread Thread-3 (increment_counter_without_lock)
+Counter is incremented to 2 by thread Thread-1 (increment_counter_without_lock)
+Counter is incremented to 3 by thread Thread-2 (increment_counter_without_lock)
+Counter is incremented to 4 by thread Thread-4 (increment_counter_without_lock)
+Counter is incremented to 5 by thread Thread-5 (increment_counter_without_lock)
+Finally all threads executed and value of counter is 5
+
+O/P: (With Lock)
+Resource is aquired by Thread-1 (increment_counter_with_lock) and incrementing value of Counter = 0 + 1
+Counter is incremented to 1 by thread Thread-1 (increment_counter_with_lock)
+Resource is released by Thread-1 (increment_counter_with_lock)
+Resource is aquired by Thread-2 (increment_counter_with_lock) and incrementing value of Counter = 1 + 1
+Counter is incremented to 2 by thread Thread-2 (increment_counter_with_lock)
+Resource is released by Thread-2 (increment_counter_with_lock)
+Resource is aquired by Thread-3 (increment_counter_with_lock) and incrementing value of Counter = 2 + 1
+Counter is incremented to 3 by thread Thread-3 (increment_counter_with_lock)
+Resource is released by Thread-3 (increment_counter_with_lock)
+Resource is aquired by Thread-4 (increment_counter_with_lock) and incrementing value of Counter = 3 + 1
+Counter is incremented to 4 by thread Thread-4 (increment_counter_with_lock)
+Resource is released by Thread-4 (increment_counter_with_lock)
+Resource is aquired by Thread-5 (increment_counter_with_lock) and incrementing value of Counter = 4 + 1
+Counter is incremented to 5 by thread Thread-5 (increment_counter_with_lock)
+Resource is released by Thread-5 (increment_counter_with_lock)
+Finally all threads executed and value of counter is 5
+"""
+```
+**Daemon Thread are the non-critical thread that can run in the back-ground for the entire lifecycle of the application indefinitely and can shut-down once the enitre application logic completed.**
+Below is the example where we will first show the non-daemon process running as a thread runner task will run indepinetely and stops application to completes.
+```python
+from threading import Thread, Lock, current_thread
+import time
+counter = 0
+curr_lock = Lock()
+def run_simulate():
+    global counter
+    with curr_lock:
+        print(f'Current counter = {counter} aquired by {current_thread().name}')
+        time.sleep(1)
+        counter+=1
+        print(f'Counter value is incremented to {counter} by {current_thread().name}')
+    print(f'Lock released by {current_thread().name}')
+
+def processing_background():
+    
+    while True:
+        print('This is a non-crtical procesing and shouldn\'t prevent the appliation from shutting down')
+        time.sleep(10)
+
+def procesing_normal():
+    print('Completed processing for the entire application')
+
+if __name__ == '__main__':
+    worker_threads = []
+    for _ in range(0,5):
+        thread = Thread(target=run_simulate)
+        thread.start()
+        worker_threads.append(thread)
+    for t in worker_threads:
+        t.join()
+    procesing_normal()
+    time.sleep(10)
+    health_check_thread = Thread(target=processing_background, daemon=True)
+    health_check_thread.start()
+
+"""
+O/P: (Without `daemon=True`
+Program run under infinite loop
+"""
+
+"""
+O/P: (With deamon=True)
+Program runs and only once exeute deamon thread process and exit the application
+Current counter = 0 aquired by Thread-1 (run_simulate)
+Counter value is incremented to 1 by Thread-1 (run_simulate)
+Lock released by Thread-1 (run_simulate)
+Current counter = 1 aquired by Thread-2 (run_simulate)
+Counter value is incremented to 2 by Thread-2 (run_simulate)
+Lock released by Thread-2 (run_simulate)
+Current counter = 2 aquired by Thread-3 (run_simulate)
+Counter value is incremented to 3 by Thread-3 (run_simulate)
+Lock released by Thread-3 (run_simulate)
+Current counter = 3 aquired by Thread-4 (run_simulate)
+Counter value is incremented to 4 by Thread-4 (run_simulate)
+Lock released by Thread-4 (run_simulate)
+Current counter = 4 aquired by Thread-5 (run_simulate)
+Counter value is incremented to 5 by Thread-5 (run_simulate)
+Lock released by Thread-5 (run_simulate)
+Completed processing for the entire application
+This is a non-crtical procesing and shouldn't prevent the appliation from shutting down
+This is a non-crtical procesing and shouldn't prevent the appliation from shutting down
+This is a non-crtical procesing and shouldn't prevent the appliation from shutting down
+This is a non-crtical procesing and shouldn't prevent the appliation from shutting down
+This is a non-crtical procesing and shouldn't prevent the appliation from shutting down
+Process finished with exit code 0
+
+"""
+```
+** Multiprocessing** 
+
+
