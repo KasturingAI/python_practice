@@ -1090,7 +1090,7 @@ if __name__ == '__main__':
 #Result from List [100, 400, 900, 2025, 3600, 5625, 8100, 10000, 225, 625, 1225, 2500, 4225, 6400, 9025, 12100, 14400, 18225, 22500, 27225, 32400, 38025, 44100, 50625, 57600, 65025, 72900, 81225, 90000, 99225, 108900, 119025, 129600, 140625, 152100, 164025, 176400, 189225, 202500, 216225, 230400, 245025, 260100, 275625, 291600, 308025, 324900, 342225, 360000, 378225, 396900, 416025, 435600, 455625, 476100, 497025, 518400, 540225, 562500, 585225, 608400, 632025, 656100, 680625, 705600, 731025, 756900, 783225, 810000, 837225, 864900, 893025, 921600, 950625, 980100, 1010025, 1040400, 1071225, 1102500, 1134225, 1166400, 1199025, 1232100, 1265625, 1299600, 1334025, 1368900, 1404225, 1440000, 1476225, 1512900, 1550025, 1587600, 1625625, 1664100, 1703025, 1742400, 1782225, 1822500, 1863225, 1904400, 1946025, 1988100, 2030625, 2073600, 2117025, 2160900, 2205225, 2250000, 2295225, 2340900, 2387025, 2433600, 2480625, 2528100, 2576025, 2624400, 2673225, 2722500, 2772225, 2822400, 2873025, 2924100, 2975625, 3027600, 3080025, 3132900, 3186225, 3240000, 3294225, 3348900, 3404025, 3459600, 3515625, 3572100, 3629025, 3686400, 3744225, 3802500, 3861225, 3920400, 3980025, 4040100, 4100625, 4161600, 4223025, 4284900, 4347225, 4410000, 4473225, 4536900, 4601025, 4665600, 4730625, 4796100, 4862025, 4928400, 4995225, 5062500, 5130225, 5198400, 5267025, 5336100, 5405625, 5475600, 5546025, 5616900, 5688225, 5760000, 5832225, 5904900, 5978025, 6051600, 6125625, 6200100, 6275025, 6350400, 6426225, 6502500, 6579225, 6656400, 6734025, 6812100, 6890625, 6969600, 7049025, 7128900, 7209225, 7290000, 7371225, 7452900, 7535025, 7617600, 7700625, 7784100, 7868025, 7952400, 8037225, 8122500, 8208225, 8294400, 8381025, 8468100, 8555625, 8643600, 8732025, 8820900, 8910225, 9000000, 9090225, 9180900, 9272025, 9363600, 9455625, 9548100, 9641025, 9734400, 9828225, 9922500, 10017225, 10112400, 10208025, 10304100, 10400625, 10497600, 10595025, 10692900, 10791225, 10890000, 10989225, 11088900, 11189025, 11289600, 11390625, 11492100, 11594025, 11696400, 11799225, 11902500, 12006225, 12110400, 12215025, 12320100, 12425625, 12531600, 12638025, 12744900, 12852225, 12960000, 13068225, 13176900, 13286025, 13395600, 13505625, 13616100, 13727025, 13838400, 13950225, 14062500, 14175225, 14288400, 14402025, 14516100, 14630625, 14745600, 14861025, 14976900, 15093225, 15210000, 15327225, 15444900, 15563025, 15681600, 15800625, 15920100, 16040025, 16160400, 16281225, 16402500, 16524225, 16646400, 16769025, 16892100, 17015625, 17139600, 17264025, 17388900, 17514225, 17640000, 17766225, 17892900, 18020025, 18147600, 18275625, 18404100, 18533025, 18662400, 18792225, 18922500, 19053225, 19184400, 19316025, 19448100, 19580625, 19713600, 19847025, 19980900, 20115225, 20250000, 20385225, 20520900, 20657025, 20793600, 20930625, 21068100, 21206025, 21344400, 21483225, 21622500, 21762225, 21902400, 22043025, 22184100, 22325625, 22467600, 22610025, 22752900, 22896225, 23040000, 23184225, 23328900, 23474025, 23619600, 23765625, 23912100, 24059025, 24206400, 24354225, 24502500, 24651225, 24800400, 24950025, 25100100, 25250625, 25401600, 25553025, 25704900, 25857225, 26010000]
 #Result from Generator 100 400 900 2025 3600 5625 8100 10000 225 625 1225 2500 4225 6400 9025 12100 14400 18225 22500 27225 32400 38025 44100 50625 57600 65025 72900 81225 90000 99225 108900 119025 129600 140625 152100 164025 176400 189225 202500 216225 230400 245025 260100 275625 291600 308025 324900 342225 360000 378225 396900 416025 435600 455625 476100 497025 518400 540225 562500 585225 608400 632025 656100 680625 705600 731025 756900 783225 810000 837225 864900 893025 921600 950625 980100 1010025 1040400 1071225 1102500 1134225 1166400 1199025 1232100 1265625 1299600 1334025 1368900 1404225 1440000 1476225 1512900 1550025 1587600 1625625 1664100 1703025 1742400 1782225 1822500 1863225 1904400 1946025 1988100 2030625 2073600 2117025 2160900 2205225 2250000 2295225 2340900 2387025 2433600 2480625 2528100 2576025 2624400 2673225 2722500 2772225 2822400 2873025 2924100 2975625 3027600 3080025 3132900 3186225 3240000 3294225 3348900 3404025 3459600 3515625 3572100 3629025 3686400 3744225 3802500 3861225 3920400 3980025 4040100 4100625 4161600 4223025 4284900 4347225 4410000 4473225 4536900 4601025 4665600 4730625 4796100 4862025 4928400 4995225 5062500 5130225 5198400 5267025 5336100 5405625 5475600 5546025 5616900 5688225 5760000 5832225 5904900 5978025 6051600 6125625 6200100 6275025 6350400 6426225 6502500 6579225 6656400 6734025 6812100 6890625 6969600 7049025 7128900 7209225 7290000 7371225 7452900 7535025 7617600 7700625 7784100 7868025 7952400 8037225 8122500 8208225 8294400 8381025 8468100 8555625 8643600 8732025 8820900 8910225 9000000 9090225 9180900 9272025 9363600 9455625 9548100 9641025 9734400 9828225 9922500 10017225 10112400 10208025 10304100 10400625 10497600 10595025 10692900 10791225 10890000 10989225 11088900 11189025 11289600 11390625 11492100 11594025 11696400 11799225 11902500 12006225 12110400 12215025 12320100 12425625 12531600 12638025 12744900 12852225 12960000 13068225 13176900 13286025 13395600 13505625 13616100 13727025 13838400 13950225 14062500 14175225 14288400 14402025 14516100 14630625 14745600 14861025 14976900 15093225 15210000 15327225 15444900 15563025 15681600 15800625 15920100 16040025 16160400 16281225 16402500 16524225 16646400 16769025 16892100 17015625 17139600 17264025 17388900 17514225 17640000 17766225 17892900 18020025 18147600 18275625 18404100 18533025 18662400 18792225 18922500 19053225 19184400 19316025 19448100 19580625 19713600 19847025 19980900 20115225 20250000 20385225 20520900 20657025 20793600 20930625 21068100 21206025 21344400 21483225 21622500 21762225 21902400 22043025 22184100 22325625 22467600 22610025 22752900 22896225 23040000 23184225 23328900 23474025 23619600 23765625 23912100 24059025 24206400 24354225 24502500 24651225 24800400 24950025 25100100 25250625 25401600 25553025 25704900 25857225 26010000
 ```
-**Building Custom Iterators** is invaluable in a real-world scenario, for example → Creating an iterator to get the data ranges starting from start to end date incrementally, creating the list of dates will be causing a huge memory spike and can't be useful to have all at once rather it would be more useful if created incrementally when needed one.
+**Building Custom Iterators** is invaluable in a real-world scenario. For example → Creating an iterator to get the data ranges starting from start to end date incrementally, creating the list of dates will be causing a huge memory spike and can't be useful to have all at once rather it would be more useful if created incrementally when needed one.
 We have two dunder methods that can be used to create an iterator, i.e., `__iter__(self)` and `__next__(self)`
 ```python
 import datetime
@@ -1168,7 +1168,7 @@ Answer → TypeError will occur when passing an instance to next() or a for-loop
 Answer → No, generators are not subscriptable. You must use next() or a loop to access values.
 
 ### Web Communication
-Web Communication is a structured network built on client-server architecture, where client entity sends the request through the browser for processing at the server side, and server processes the client's request and prepare the response and send back to the client as a result of the request.
+Web Communication is a structured network built on client-server architecture, where client entity sends the request through the browser for processing at the server side, and the server processes the client's request and prepares the response and sends back to the client as a result of the request.
 ```mermaid
 sequenceDiagram
     participant A as Client
@@ -1179,12 +1179,12 @@ sequenceDiagram
 **GET and POST request**
 **GET** → This request type is desinged for read-only mode where the client sends the request to the server to retrieve any information without modifying any data on the server end.
 
-| Arguments | Syntax | Description | Response handling |
-|---- | ---- | ----| --- |
-| URL | request.get(url) | Method call invoke the GET Api from the server and return the response | response.status_code, response.json() -> python dictionary |
-| params | request.get(url, params={'id':1}) | Method call invoke GET Api from the server with the query parameters and return the response, it creates the request URL nd append the params value as `https://url?id=1` | response.status_code, response.json() -> python dictionary |
-| headers | request.get(url, headers={'Accept':"application/json"}) | Method call invoke the GET Api from the server and pass the header arfuments in the url, `https://url?Accept=application/json` | response.status_code , response.json() -> python dictionary |
-|timeout | request.get(url, timeout=2) | `timeout` is used to pass the additional information over the network, so that if the server is unable to respond to the request within the timeout threshold then that request will be stalled and return with HTTP Error code (500) | |
+| Arguments | Syntax                                                  | Description                                                                                                                                                                                                                           | Response handling                                           |
+|-----------|---------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------|
+| URL       | request.get(url)                                        | Method call invoke the GET Api from the server and return the response                                                                                                                                                                | response.status_code, response.json() -> python dictionary  |
+| params    | request.get(url, params={'id':1})                       | Method call invoke GET Api from the server with the query parameters and return the response, it creates the request URL nd append the params value as `https://url?id=1`                                                             | response.status_code, response.json() -> python dictionary  |
+| headers   | request.get(url, headers={'Accept':"application/json"}) | Method call invoke the GET Api from the server and pass the header arfuments in the url, `https://url?Accept=application/json`                                                                                                        | response.status_code , response.json() -> python dictionary |
+| timeout   | request.get(url, timeout=2)                             | `timeout` is used to pass the additional information over the network, so that if the server is unable to respond to the request within the timeout threshold then that request will be stalled and return with HTTP Error code (500) |                                                             |
 
 
 
@@ -1205,7 +1205,7 @@ O/P: -
 {
   "userId": 1,
   "id": 1,
-  "title": "sunt aut facere repellat provident occaecati excepturi optio reprehenderit",
+  "title": "sunt aut facere repeat provident occaecati excepturi optio reprehenderit",
   "body": "quia et suscipit\nsuscipit recusandae consequuntur expedita et cum\nreprehenderit molestiae ut ut quas totam\nnostrum rerum est autem sunt rem eveniet architect"
 }
 """
@@ -1274,7 +1274,7 @@ All Attempts exhausted
 ```
 **Important Questions**
 **1. Which statement below accurately describes the distinction between GET and POST methods in terms of safety and idempotency, according to HTTP standards?**
-Answer -> GET is safe and idempotent; POST is neither safe nor idempotent.
+Answer → GET is safe and idempotent; POST is neither safe nor idempotent.
 GET requests are “safe” (read-only, no server state change) and “idempotent” (multiple identical requests yield the same result). POST is generally considered neither: it modifies the server state (unsafe), and submitting the same POST twice may create duplicate resources (not idempotent).
 
 ### SQLLite
@@ -1442,14 +1442,14 @@ All Processing is Completed from all threads
 Running Thread-1 (simulate_run) and completed value 1
 """
 ```
-**Note -> In the above example, main thread will wait for the thread2 completion, once thread 2 is completed the main thread will resume its processing without waiting for the threadA to be completed, as only thread B is invoking join.**
+**Note → In the above example, the main thread will wait for the thread2 completion, once thread 2 is completed, the main thread will resume its processing without waiting for the threadA to be completed, as only thread B is invoking join.**
 
 **GIL (Global Interpreter Lock)**
-GIL is a lock at the interpreter level that allows only one thread to execute the python bytecode. As a consequences the python library is executing a single bytecode at a time, which make it non-compatible to execute CPU-bound workloads as one thread will execute the workload using single core at once for the applied resources (Single Processing and multi-threading) - where single CPU is core is used however multiple threads can run the single bytecode at a time.
+GIL is a lock at the interpreter level that allows only one thread to execute the python bytecode. As a consequence the Python library is executing a single bytecode at a time, which make it non-compatible to execute CPU-bound workloads as one thread will execute the workload using single core at once for the applied resources (Single Processing and multi-threading) - where single CPU is core is used however multiple threads can run the single bytecode at a time.
 
 **Shared resources and Synchronization**
-In python multithreading where multiple threads uses same resource, therefore a situation can occurs when multiple threads can access the resource at the same time and get the inconsistent result due to each other's intervention and may leads to dead-lock where one thread will wait for another and vice-versa.
-To resolve this we use `threading.Lock()` with context manager, that lock the shared resources so that if one thread needs to access that resource then it has to aquire the lock first and process it and in the meantime if another thread comes in for processing it will find the lock is already aquired by the another thread therefore it will wait for the lock to get released and then process the next instance of the resource by reading the latest result.
+In python multithreading where multiple threads use the same resource, therefore a situation can occur when multiple threads can access the resource at the same time and get the inconsistent result due to each other's intervention and may lead to deadlock where one thread will wait for another and vice versa.
+To resolve this we use `threading.Lock()` with context manager, that lock the shared resources so that if one thread needs to access that resource then it has to aquire the lock first and process it and in the meantime if another thread comes in for processing it will find the lock is already aquired by another thread, therefore, it will wait for the lock to get released and then process the next instance of the resource by reading the latest result.
 ```python
 from threading import Lock, Thread, current_thread
 import time
@@ -1457,7 +1457,7 @@ counter = 0
 curr_lock = Lock()
 def increment_counter_without_lock():
    global counter
-   print(f'Resource is aquired by {current_thread().name} and incrementing value of Counter = {counter} + 1')
+   print(f'Resource is acquired by {current_thread().name} and incrementing value of Counter = {counter} + 1')
    time.sleep(5)
    counter += 1
    print(f'Counter is incremented to {counter} by thread {current_thread().name}')
@@ -1465,7 +1465,7 @@ def increment_counter_without_lock():
 def increment_counter_with_lock():
    global counter
    with curr_lock:
-      print(f'Resource is aquired by {current_thread().name} and incrementing value of Counter = {counter} + 1')
+      print(f'Resource is acquired by {current_thread().name} and incrementing value of Counter = {counter} + 1')
       time.sleep(0.5)
       counter += 1
       print(f'Counter is incremented to {counter} by thread {current_thread().name}')
@@ -1486,12 +1486,12 @@ if __name__ == '__main__':
    completion_of_result()
 
 """
-O/P: (WIthout Lock)
-Resource is aquired by Thread-1 (increment_counter_without_lock) and incrementing value of Counter = 0 + 1
-Resource is aquired by Thread-2 (increment_counter_without_lock) and incrementing value of Counter = 0 + 1
-Resource is aquired by Thread-3 (increment_counter_without_lock) and incrementing value of Counter = 0 + 1
-Resource is aquired by Thread-4 (increment_counter_without_lock) and incrementing value of Counter = 0 + 1
-Resource is aquired by Thread-5 (increment_counter_without_lock) and incrementing value of Counter = 0 + 1
+O/P: (Without Lock)
+Resource is acquired by Thread-1 (increment_counter_without_lock) and incrementing value of Counter = 0 + 1
+Resource is acquired by Thread-2 (increment_counter_without_lock) and incrementing value of Counter = 0 + 1
+Resource is acquired by Thread-3 (increment_counter_without_lock) and incrementing value of Counter = 0 + 1
+Resource is acquired by Thread-4 (increment_counter_without_lock) and incrementing value of Counter = 0 + 1
+Resource is acquired by Thread-5 (increment_counter_without_lock) and incrementing value of Counter = 0 + 1
 Counter is incremented to 1 by thread Thread-3 (increment_counter_without_lock)
 Counter is incremented to 2 by thread Thread-1 (increment_counter_without_lock)
 Counter is incremented to 3 by thread Thread-2 (increment_counter_without_lock)
@@ -1500,26 +1500,26 @@ Counter is incremented to 5 by thread Thread-5 (increment_counter_without_lock)
 Finally all threads executed and value of counter is 5
 
 O/P: (With Lock)
-Resource is aquired by Thread-1 (increment_counter_with_lock) and incrementing value of Counter = 0 + 1
+Resource is acquired by Thread-1 (increment_counter_with_lock) and incrementing value of Counter = 0 + 1
 Counter is incremented to 1 by thread Thread-1 (increment_counter_with_lock)
 Resource is released by Thread-1 (increment_counter_with_lock)
-Resource is aquired by Thread-2 (increment_counter_with_lock) and incrementing value of Counter = 1 + 1
+Resource is acquired by Thread-2 (increment_counter_with_lock) and incrementing value of Counter = 1 + 1
 Counter is incremented to 2 by thread Thread-2 (increment_counter_with_lock)
 Resource is released by Thread-2 (increment_counter_with_lock)
-Resource is aquired by Thread-3 (increment_counter_with_lock) and incrementing value of Counter = 2 + 1
+Resource is acquired by Thread-3 (increment_counter_with_lock) and incrementing value of Counter = 2 + 1
 Counter is incremented to 3 by thread Thread-3 (increment_counter_with_lock)
 Resource is released by Thread-3 (increment_counter_with_lock)
-Resource is aquired by Thread-4 (increment_counter_with_lock) and incrementing value of Counter = 3 + 1
+Resource is acquired by Thread-4 (increment_counter_with_lock) and incrementing value of Counter = 3 + 1
 Counter is incremented to 4 by thread Thread-4 (increment_counter_with_lock)
 Resource is released by Thread-4 (increment_counter_with_lock)
-Resource is aquired by Thread-5 (increment_counter_with_lock) and incrementing value of Counter = 4 + 1
+Resource is acquired by Thread-5 (increment_counter_with_lock) and incrementing value of Counter = 4 + 1
 Counter is incremented to 5 by thread Thread-5 (increment_counter_with_lock)
 Resource is released by Thread-5 (increment_counter_with_lock)
 Finally all threads executed and value of counter is 5
 """
 ```
-**Daemon Thread are the non-critical thread that can run in the back-ground for the entire lifecycle of the application indefinitely and can shut-down once the enitre application logic completed.**
-Below is the example where we will first show the non-daemon process running as a thread runner task will run indepinetely and stops application to completes.
+**Daemon Thread is the non-critical thread that can run in the back-ground for the entire lifecycle of the application indefinitely and can shut down once the entire application logic is completed.**
+Below is the example where we will first show the non-daemon process running as a thread runner task will run indepinetely and stops the application from completing.
 ```python
 from threading import Thread, Lock, current_thread
 import time
@@ -1528,7 +1528,7 @@ curr_lock = Lock()
 def run_simulate():
     global counter
     with curr_lock:
-        print(f'Current counter = {counter} aquired by {current_thread().name}')
+        print(f'Current counter = {counter} acquired by {current_thread().name}')
         time.sleep(1)
         counter+=1
         print(f'Counter value is incremented to {counter} by {current_thread().name}')
@@ -1537,7 +1537,7 @@ def run_simulate():
 def processing_background():
     
     while True:
-        print('This is a non-crtical procesing and shouldn\'t prevent the appliation from shutting down')
+        print('This is a non-critical processing and shouldn\'t prevent the application from shutting down')
         time.sleep(10)
 
 def procesing_normal():
@@ -1563,32 +1563,312 @@ Program run under infinite loop
 
 """
 O/P: (With deamon=True)
-Program runs and only once exeute deamon thread process and exit the application
-Current counter = 0 aquired by Thread-1 (run_simulate)
+Program runs and only once execute daemon thread process and exit the application
+Current counter = 0 acquired by Thread-1 (run_simulate)
 Counter value is incremented to 1 by Thread-1 (run_simulate)
 Lock released by Thread-1 (run_simulate)
-Current counter = 1 aquired by Thread-2 (run_simulate)
+Current counter = 1 acquired by Thread-2 (run_simulate)
 Counter value is incremented to 2 by Thread-2 (run_simulate)
 Lock released by Thread-2 (run_simulate)
-Current counter = 2 aquired by Thread-3 (run_simulate)
+Current counter = 2 acquired by Thread-3 (run_simulate)
 Counter value is incremented to 3 by Thread-3 (run_simulate)
 Lock released by Thread-3 (run_simulate)
-Current counter = 3 aquired by Thread-4 (run_simulate)
+Current counter = 3 acquired by Thread-4 (run_simulate)
 Counter value is incremented to 4 by Thread-4 (run_simulate)
 Lock released by Thread-4 (run_simulate)
-Current counter = 4 aquired by Thread-5 (run_simulate)
+Current counter = 4 acquired by Thread-5 (run_simulate)
 Counter value is incremented to 5 by Thread-5 (run_simulate)
 Lock released by Thread-5 (run_simulate)
 Completed processing for the entire application
-This is a non-crtical procesing and shouldn't prevent the appliation from shutting down
-This is a non-crtical procesing and shouldn't prevent the appliation from shutting down
-This is a non-crtical procesing and shouldn't prevent the appliation from shutting down
-This is a non-crtical procesing and shouldn't prevent the appliation from shutting down
-This is a non-crtical procesing and shouldn't prevent the appliation from shutting down
+This is a non-critical processing and shouldn't prevent the application from shutting down
+This is a non-critical processing and shouldn't prevent the application from shutting down
+This is a non-critical processing and shouldn't prevent the application from shutting down
+This is a non-critical processing and shouldn't prevent the application from shutting down
+This is a non-critical processing and shouldn't prevent the application from shutting down
 Process finished with exit code 0
 
 """
 ```
-** Multiprocessing** 
 
+**Thread safe Communication - Queues** (Producer and Consumer)
+```python
+from queue import Queue
+from threading import Thread,current_thread
+
+def producer(queue, n):
+    print(f'Started thread with {current_thread().name}')
+    for i in range(0, n):
+            queue.put(f'Payload with count value_{i} inserted by {current_thread().name}')
+    print(f'{current_thread().name} has completed its execution')
+
+def consumer(queue):
+    print(f'Consumer thread started {current_thread().name}')
+    while True:
+        try:
+            cur = queue.get(timeout=3)
+            print(f'Processed {cur} value from producer.. by {current_thread().name}')
+        except Exception:
+            print('Queue is empty')
+            break
+
+def demaon_thread_task():
+    print('All process completed successfully')
+
+if __name__ == '__main__':
+    queue = Queue()
+    producer_thread_a = Thread(target=producer,args=(queue,10))
+    producer_thread_b = Thread(target=producer,args=(queue,10))
+
+    consumer_thread_a = Thread(target=consumer,args=(queue,))
+    consumer_thread_b = Thread(target=consumer,args=(queue,))
+
+    producer_thread_a.start()
+    producer_thread_b.start()
+    consumer_thread_a.start()
+    consumer_thread_b.start()
+
+    producer_thread_a.join()
+    producer_thread_b.join()
+    consumer_thread_a.join()
+    consumer_thread_b.join()
+
+    demaon_thread_task()
+
+"""
+O/P:
+Started thread with Thread-1 (producer)Started thread with Thread-2 (producer)Consumer thread started Thread-3 (consumer)
+
+Thread-1 (producer) has completed its execution
+Consumer thread started Thread-4 (consumer)
+Processed Payload with count value_0 inserted by Thread-1 (producer) value from producer.. by Thread-4 (consumer)
+Processed Payload with count value_1 inserted by Thread-1 (producer) value from producer.. by Thread-4 (consumer)
+Processed Payload with count value_2 inserted by Thread-1 (producer) value from producer.. by Thread-4 (consumer)
+Processed Payload with count value_3 inserted by Thread-1 (producer) value from producer.. by Thread-4 (consumer)
+Processed Payload with count value_4 inserted by Thread-1 (producer) value from producer.. by Thread-4 (consumer)
+Processed Payload with count value_5 inserted by Thread-1 (producer) value from producer.. by Thread-4 (consumer)
+Processed Payload with count value_6 inserted by Thread-1 (producer) value from producer.. by Thread-4 (consumer)
+Processed Payload with count value_7 inserted by Thread-1 (producer) value from producer.. by Thread-3 (consumer)
+Processed Payload with count value_8 inserted by Thread-1 (producer) value from producer.. by Thread-3 (consumer)
+Processed Payload with count value_9 inserted by Thread-1 (producer) value from producer.. by Thread-3 (consumer)
+
+Thread-2 (producer) has completed its execution
+Processed Payload with count value_0 inserted by Thread-2 (producer) value from producer.. by Thread-3 (consumer)Processed Payload with count value_1 inserted by Thread-2 (producer) value from producer.. by Thread-4 (consumer)
+Processed Payload with count value_2 inserted by Thread-2 (producer) value from producer.. by Thread-4 (consumer)
+
+Processed Payload with count value_3 inserted by Thread-2 (producer) value from producer.. by Thread-4 (consumer)
+Processed Payload with count value_4 inserted by Thread-2 (producer) value from producer.. by Thread-4 (consumer)Processed Payload with count value_5 inserted by Thread-2 (producer) value from producer.. by Thread-3 (consumer)
+Processed Payload with count value_6 inserted by Thread-2 (producer) value from producer.. by Thread-3 (consumer)
+Processed Payload with count value_7 inserted by Thread-2 (producer) value from producer.. by Thread-3 (consumer)
+Processed Payload with count value_8 inserted by Thread-2 (producer) value from producer.. by Thread-3 (consumer)
+Processed Payload with count value_9 inserted by Thread-2 (producer) value from producer.. by Thread-3 (consumer)
+
+Queue is empty
+Queue is empty
+All process completed successfully
+"""
+
+```
+**Signaling the event**
+It is similar to wait and notify so that in multi-threaded environment we can avoid deadlock scanrio where one thread is waiting for another the same thread is waiting for the previous one.
+```python
+import time
+from threading import Thread, current_thread, Event
+
+stop_event=  Event()
+
+def operational_task():
+    while not stop_event.is_set():
+        print(f'{current_thread().name} is operating....')
+        if stop_event.wait(timeout=1):
+            print(f'{current_thread().name} is interrupted to wait..')
+            break
+    print('processing Completed...')
+
+
+if __name__ == '__main__':
+    thread = Thread(target=operational_task)
+    thread.start()
+    time.sleep(3)
+    print('This is clean-up')
+    time.sleep(2)
+    time.sleep(5)
+    print('Threaded Halted 1')
+    stop_event.set() ## Once the set is flag to True, the thread execution stops. Enabling by using clear() won't resumes the thread execution
+    
+
+"""
+
+O/P:
+Thread-1 (operational_task) is operating....
+Thread-1 (operational_task) is operating....
+Thread-1 (operational_task) is operating....
+This is clean-up
+Thread-1 (operational_task) is operating....
+Thread-1 (operational_task) is operating....
+Thread-1 (operational_task) is operating....
+Thread-1 (operational_task) is operating....
+Thread-1 (operational_task) is operating....
+Thread-1 (operational_task) is operating....
+Thread-1 (operational_task) is operating....
+Threaded Halted 1
+Thread-1 (operational_task) is interrupted to wait..
+processing Completed...
+Thread Resumes 2
+Threaded Halted 2
+"""
+```
+
+**Multiprocessing**
+As we discussed earlier, multithreading is the process of running multiple threads under a single process that uses a single CPU core, however, in the CPU-bound workloads where we need to run the heavy processes like machine learning model training and heavy computation we may need more CPU cores to work in parallel to get the better and fast output. However, we know because of GIL (Global Interpreter Lock) the python's bytecode can run the process once at a time; to overcome this, we have multiprocessing where each process has its own virtual environment and GIL to process in a true parallel manner.
+It is crucial to use `if __name__ == '__main__':`, as this acts as the controller to govern the execution of the process, however, without this block each process can consume indefinetly resuources and may lead to memory leak.
+
+```python
+import multiprocessing
+
+def heavy_computation(process_name):
+    print(f'Starting Computation with proces {process_name}')
+    sum = 0
+    for i in range(100_000_000):
+        sum += i
+    print(f'Sum Computed is {sum} from process {process_name}')
+
+def common_consolidation():
+    print('This is common Code')
+
+
+if __name__ == '__main__':
+    process_1 = multiprocessing.Process(target=heavy_computation,args=('A',))
+    process_2 = multiprocessing.Process(target=heavy_computation,args=('B',))
+
+    process_1.start()
+    process_2.start()
+    process_1.join()
+    process_2.join()
+    common_consolidation()
+
+"""
+O/P:
+Starting Computation with proces B
+Starting Computation with proces A
+Sum Computed is 4999999950000000 from process A
+Sum Computed is 4999999950000000 from process B
+This is common Code
+"""
+```
+
+It is not possible to manually identify the number of cores and create as many processes as the cores in real-practice, therefore we use process pool in python with context-manager which identifies the number of cores and creates as many processes as required within the pool.
+
+```python
+import multiprocessing
+
+def heavy_computation(process_name, numbers):
+    print(f'Starting Computation with for process {process_name} and chunk')
+    sum = 0
+    for i in range(0, len(numbers)):
+        sum += numbers[i]
+    print(f'Sum Computed by process {process_name} is {sum} for chunk')
+    return sum
+
+def common_consolidation(result):
+    total_sum = 0
+    for r in result:
+        total_sum += r
+    return total_sum
+
+
+
+if __name__ == '__main__':
+    numbers = [[i for i in range(0,1000)],[i for i in range(1000, 30000)]]
+    arguments_val = [(i, numbers[i]) for i in range(len(numbers))]
+    with multiprocessing.Pool(processes=3) as pool:
+        result = pool.starmap(heavy_computation, arguments_val)
+        print(result)
+
+    print(f'Total Sum = {common_consolidation(result)}')
+
+"""
+O/P:
+Starting Computation with for process 0 and chunk
+Sum Computed by process 0 is 499500 for chunk
+Starting Computation with for process 1 and chunk
+Sum Computed by process 1 is 449485500 for chunk
+[499500, 449485500]
+Total Sum = 449985000
+"""
+```
+**Inter-process communication**
+In a real world scenario, a process needs to be intercommunicated, where one process can compute the result and send the computed result to another process for further processing.
+For enabling inter-process communication, we have Queue for multiprocessing.
+```python
+import multiprocessing
+
+
+def computation(process_name, chunk_file, queue):
+    print(f'Starting computation and processing the data from process {process_name}')
+    for i in range(0, len(chunk_file)):
+        queue.put(f'File Content_{chunk_file[i]}')
+
+
+def aggregator(process_name, queue):
+    print(f'Started aggregating the chunk from process {process_name}')
+    while True:
+        try:
+            content = queue.get(timeout=3)
+            print(f'Content {content} processed...')
+        except Exception as ex:
+            print('No more elements left for processing...')
+            break
+
+def final_processing():
+    print('All processes completed successfully...')
+
+if __name__ == '__main__':
+    with multiprocessing.Manager() as manager:
+        queue = manager.Queue()
+        files_simulate = [[i for i in range(0, 10)], [i for i in range(20, 30)]]
+
+        args_val = [(i,files_simulate[i], queue) for i in range(0, len(files_simulate))]
+
+        with multiprocessing.Pool() as pool:
+            results = pool.starmap(computation,args_val)
+
+        args_val = [(i, queue) for i in range(0,3)]
+        with multiprocessing.Pool() as pool:
+            results = pool.starmap(aggregator,args_val)
+        final_processing()
+
+
+"""
+O/P:
+Starting computation and processing the data from process 0
+Starting computation and processing the data from process 1
+Started aggregating the chunk from process 0
+Content File Content_0 processed...
+Content File Content_1 processed...
+Content File Content_20 processed...
+Content File Content_21 processed...
+Content File Content_2 processed...
+Content File Content_22 processed...
+Content File Content_3 processed...
+Content File Content_4 processed...
+Content File Content_23 processed...
+Content File Content_5 processed...
+Content File Content_6 processed...
+Content File Content_7 processed...
+Content File Content_24 processed...
+Content File Content_8 processed...
+Content File Content_9 processed...
+Content File Content_25 processed...
+Content File Content_26 processed...
+Content File Content_27 processed...
+Content File Content_28 processed...
+Content File Content_29 processed...
+Started aggregating the chunk from process 1
+Started aggregating the chunk from process 2
+No more elements left for processing...
+No more elements left for processing...
+No more elements left for processing...
+All processes completed successfully...
+"""
+```
 

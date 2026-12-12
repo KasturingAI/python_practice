@@ -1,32 +1,26 @@
-from threading import Thread, Lock, current_thread
 import time
-counter = 0
-curr_lock = Lock()
-def run_simulate():
-    global counter
-    with curr_lock:
-        print(f'Current counter = {counter} aquired by {current_thread().name}')
-        time.sleep(1)
-        counter+=1
-        print(f'Counter value is incremented to {counter} by {current_thread().name}')
-    print(f'Lock released by {current_thread().name}')
+from threading import Thread, current_thread, Event
 
-def processing_background():
-    while True:
-        print('This is a non-crtical procesing and shouldn\'t prevent the appliation from shutting down')
+stop_event=  Event()
 
-def procesing_normal():
-    print('Completed processing for the entire application')
+def operational_task():
+    while not stop_event.is_set():
+        print(f'{current_thread().name} is operating....')
+        if stop_event.wait(timeout=1):
+            print(f'{current_thread().name} is interrupted to wait..')
+            break
+    print('processing Completed...')
+
 
 if __name__ == '__main__':
-    worker_threads = []
-    for _ in range(0,5):
-        thread = Thread(target=run_simulate)
-        thread.start()
-        worker_threads.append(thread)
-    for t in worker_threads:
-        t.join()
-    procesing_normal()
-    health_check_thread = Thread(target=processing_background,daemon=True)
-    health_check_thread.start()
+    thread = Thread(target=operational_task)
+    thread.start()
+    time.sleep(3)
+    print('This is clean-up')
+    time.sleep(2)
+    time.sleep(5)
+    print('Threaded Halted 1')
+    stop_event.set() ## Once the set is flag to True, the thread execution stops. Enabling by using clear() won't resumes the thread execution
+
+
 
