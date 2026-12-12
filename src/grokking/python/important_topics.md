@@ -1669,7 +1669,7 @@ All process completed successfully
 
 ```
 **Signaling the event**
-It is similar to wait and notify so that in multi-threaded environment we can avoid deadlock scanrio where one thread is waiting for another the same thread is waiting for the previous one.
+It is similar to wait and notify so that in a multithreaded environment we can avoid deadlock scansion where one thread is waiting for another the same thread is waiting for the previous one.
 ```python
 import time
 from threading import Thread, current_thread, Event
