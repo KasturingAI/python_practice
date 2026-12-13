@@ -1872,17 +1872,17 @@ All processes completed successfully...
 """
 ```
 ### AsyncIO
-AsyncIO enables asynchronous programming in python by using cooperative multitasking and event loop to manage multiple i/O-bound tasks effeciently in single thread.
+AsyncIO enables asynchronous programming in python by using cooperative multitasking and event loop to manage multiple i/O-bound tasks efficiently in single thread.
 
 **Scenario**
 
-In a single-threaded application which is I/O-bound heavy the multiple operations like client request to server and waiting for the response from the server, or db calls for fetching the data, network API call etc can be delayed and halt the application for some time (~2 seconds), but if there are hundreds or thousands of the request this minimal time can add up to significant waiting time for the entire application and the cores of CPU remains ideal for that interval of time, therefore we need a mechanism to utilize that time so that ideal time of the CPU can be consumed effeciently, we can't acheive this using multi-threading or multi-processing as single core will be linked to operating system and OS controls the threads using GIL which leads one thread to execute and complete before another thread pick up the task (preemptive scheduling). So we need an async process within the thread to overcome this scenario and make the application performant.
+In a single-threaded application which is I/O-bound heavy the multiple operations like client request to server and waiting for the response from the server, or db calls for fetching the data, network API call etc can be delayed and halt the application for some time (~2 seconds), but if there are hundreds or thousands of the request this minimal time can add up to significant waiting time for the entire application and the cores of CPU remains ideal for that interval of time, therefore we need a mechanism to utilize that time so that ideal time of the CPU can be consumed effeciently, we can't acheive this using multi-threading or multiprocessing as single core will be linked to operating system and OS controls the threads using GIL which leads one thread to execute and complete before another thread pick up the task (preemptive scheduling). So we need an async process within the thread to overcome this scenario and make the application performant.
 
-**Cooperative Scheduling** → AsyncIO works on the principal of cooperative scheduling where if one function is waiting for I/O another function can be pikced up to perform the operation and once I/O is received by the previous function it resumes its execution.
+**Cooperative Scheduling** → AsyncIO works on the principal of cooperative scheduling where if one function is waiting for I/O, another function can be picked up to perform the operation and once I/O is received by the previous function, it resumes its execution.
 
-**Event Loop** → It manages the async operations and different functions or async tasks so that if one function executes and wait for I/O it will notify the event loop about the waiting state and event loop in return will invoke or start the execution of the another task that is ready, basically it manages the execution of the different tasks within the event loop without pausing the main thread. We use `asyncio.run()` to start a event loop for executing async operation.
+**Event Loop** → It manages the async operations and different functions or async tasks so that if one function executes and wait for I/O it will notify the event loop about the waiting state and event loop in return will invoke or start the execution of another task that is ready, basically it manages the execution of the different tasks within the event loop without pausing the main thread. We use `asyncio.run()` to start an event loop for executing async operation.
 
-**Coroutines and await** -> Coroutine is a special type of function in python that is defined using `async def` and getting invoked with `asyncio.run()` or `await`.
+**Coroutines and await** → Coroutine is a special type of function in python that is defined using `async def` and getting invoked with `asyncio.run()` or `await`.
 
 ```python
 import asyncio
@@ -1912,7 +1912,107 @@ Co-routine completed for compute_value
 Co-routine completed for another function
 """
 ```
+**Concurrent AsyncIO**
+As discussed earlier, `async` coroutines controlled by the event loop can perform context switching of the tasks, which can run concurrently by the event loop based on the event provided by the function regarding await and resumes once await completed. `asyncio.gather()` is an event loop aggregator where we can pass multiple coroutines so that if one coroutine pauses or waiting for I/O, in the meantime another coroutine that is ready can be executed, therefore using this context switching between the task make the process entirely asynchronous, without `asyncio.gather()` if we use an array of coroutines to execute the tasks under main, then each of the tasks will be executed in a synchronous manner inspite of it is defined as `async def` and `await`.  
+
+**Features**
+
+- Ordering of the execution → Suppose the first coroutine takes more time to get executed and complete its execution; therefore, the ordering of the results will also be determinstic i.e., the result of coroutine appearing at the 0th index of the `asyncio.gather()` will always be captured at the 0th index of the result, irrespective of the time take for it to be completed.  
+- Returning exceptions in batches -> `asyncio.gather(..,return_exceptions=True)` is a keyword argument in gather function where it tells the event loop to complete all the execution and capture the exception gracefully and return it as a part of result, rather than failing due to exception and halting the exection of another coroutine later in the list.
+
+```python
+import asyncio
+async def ekyc_client():
+   print('E-KYC process started for Client')
+   await asyncio.sleep(10) ## Call this in the first order in gather() which takes maximum time
+   return 'E-KYC process completed for Client'
 
 
+async def account_onboard():
+   print('Onboarding client')
+   await ekyc_client()
+   return 'Onboarding Completed'
 
+async def pay_intrest():
+   print('Adding Intrest to the Client account')
+   await asyncio.sleep(5)
+   raise ZeroDivisionError('Account Balance is Zero, so no interest is paid')
 
+async def request_statement():
+   print('Statement Request for the Client')
+   await asyncio.sleep(3)
+   return 'Statement Request sent successfully to client email'
+
+async def main_agg():
+   results = await asyncio.gather(
+      account_onboard(),
+      pay_intrest(),
+      request_statement(),
+      return_exceptions=True
+   )
+   return results
+
+if __name__ == '__main__':
+   result = asyncio.run(main_agg())
+   print(result)
+"""
+
+O/P:
+Onboarding client
+E-KYC process started for Client
+   Adding Intrest to the Client account
+Statement Request for the Client
+   ['Onboarding Completed', ZeroDivisionError('Account Balance is Zero, so no interest is paid'), 'Statement Request sent successfully to client email']
+"""
+```
+
+### Concurrency Model Trade-offs
+So far we have discussed the three types of a concurrency model: 
+- multiprocessing
+- multithreading
+- asyncio
+
+Each of the concurrency model is the best fit for different types of workloads, i.e., multiprocessing is well suited for the CPU-bound workloads where CPU performs heavy operations and needs to be executed parallel using isolated memory space and individual GIL using multiple CPU cores, for I/O bound workloads multithreading and asyncio are well suited where one thread or coroutine can wait for another coroutine or thread to complete its task under shared memory space using single CPU cores.
+
+| Scenario                     | Workload Type | Recommended Tool  | Why                                                                                                                                       | Tradeoff                                                          |
+|------------------------------|---------------|-------------------|-------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------|
+| Heavy Computation            | CPU-bound     | `multiprocessing` | It uses isolated memory space and individual GIL to run truly parallel                                                                    | High memory RAM, more CPU cores, slow start-up                    |
+| High Concurrency Network I/O | I/O bound     | `asyncio`         | Hundreds and Thousands of async functions can run cooperatively under the single thread therefore using shared memory and single CPU core | Synchornous process can't be invoked under async functions        |
+| Simple I/O                   | I/O bound     | `multithreading`  | Simpler than asyncio and OS manages creation and exection flow of the threads                                                             | Deadlock or Livelock has to be handled by the developer carefully |
+
+**Important Questions** 
+**1. Which expression is invalid syntax inside an async def function?**
+Answer -> `await asyncio.sleep(1)`, `return await other_coroutine()`, `yield await other_coroutine()`, `return (await other_coroutine(), await other_coroutine())`
+All these forms are valid. You can await in a return statement, yield the result of an await, or await multiple times in a tuple construction. Python’s await is an expression that evaluates to a value, so it can be used almost anywhere an expression is valid.
+
+**2. If func1 is a synchronous function and func2 is an asynchronous coroutine, which call below is valid?**
+Answer → Calling func1() inside func2. You can call standard synchronous functions from within an async coroutine (Option C), though they will block the loop.
+
+**3. What is the issue in this aiohttp code snippet?**
+```python
+import aiohttp
+async def fetch(url):
+    session = aiohttp.ClientSession()
+    response = await session.get(url)
+    return await response.text()
+```
+Answer → The session is created but never closed, leading to resource leaks. `aiohttp.ClientSession` holds connection pools. It must be closed explicitly or, preferably, used within an async with context manager. Leaving it open can cause “Unclosed client session” errors and leak file descriptors.
+
+**4. Review the code below. What is the value of total_time?**
+```python
+import asyncio
+import time
+async def do_work(n):
+    await asyncio.sleep(n)
+
+async def calc():
+   start = time.time()
+   result = await asyncio.gather(do_work(1), do_work(3), do_work(2))
+   total_time = time.time() - start
+```
+Answer → Approximately 3 seconds (max of 1, 3, 2). `gather` runs the tasks concurrently. The total time taken is dictated by the longest running task in the group. In this case, 3 seconds.
+
+**5. What is a race condition in the context of threading that asyncio generally helps avoid?**
+Answer → Unpredictable variable modification due to pre-emptive context switching. The OS pre-emptively schedules threads; the switch can happen at any bytecode instruction, potentially corrupting the shared state if locks aren’t used. `asyncio` uses cooperative multitasking: context switches only happen at explicit await points, making state management much more predictable and often removing the need for locks in simple cases.
+
+### Advances Functions and Decorators
