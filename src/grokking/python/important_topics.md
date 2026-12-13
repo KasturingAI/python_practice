@@ -1871,4 +1871,48 @@ No more elements left for processing...
 All processes completed successfully...
 """
 ```
+### AsyncIO
+AsyncIO enables asynchronous programming in python by using cooperative multitasking and event loop to manage multiple i/O-bound tasks effeciently in single thread.
+
+**Scenario**
+
+In a single-threaded application which is I/O-bound heavy the multiple operations like client request to server and waiting for the response from the server, or db calls for fetching the data, network API call etc can be delayed and halt the application for some time (~2 seconds), but if there are hundreds or thousands of the request this minimal time can add up to significant waiting time for the entire application and the cores of CPU remains ideal for that interval of time, therefore we need a mechanism to utilize that time so that ideal time of the CPU can be consumed effeciently, we can't acheive this using multi-threading or multi-processing as single core will be linked to operating system and OS controls the threads using GIL which leads one thread to execute and complete before another thread pick up the task (preemptive scheduling). So we need an async process within the thread to overcome this scenario and make the application performant.
+
+**Cooperative Scheduling** → AsyncIO works on the principal of cooperative scheduling where if one function is waiting for I/O another function can be pikced up to perform the operation and once I/O is received by the previous function it resumes its execution.
+
+**Event Loop** → It manages the async operations and different functions or async tasks so that if one function executes and wait for I/O it will notify the event loop about the waiting state and event loop in return will invoke or start the execution of the another task that is ready, basically it manages the execution of the different tasks within the event loop without pausing the main thread. We use `asyncio.run()` to start a event loop for executing async operation.
+
+**Coroutines and await** -> Coroutine is a special type of function in python that is defined using `async def` and getting invoked with `asyncio.run()` or `await`.
+
+```python
+import asyncio
+
+
+async def compute_value():
+    print('Co-routine started for compute_value')
+    await asyncio.sleep(10)
+    print('Co-routine completed for compute_value')
+
+async def another_function():
+    print('Co-routine started for another function')
+    await compute_value()
+    print('Co-routine completed for another function')
+
+async def main():
+    await another_function()
+
+if __name__ == '__main__':
+    asyncio.run(main())
+
+"""
+O/P:
+Co-routine started for another function
+Co-routine started for compute_value
+Co-routine completed for compute_value
+Co-routine completed for another function
+"""
+```
+
+
+
 
