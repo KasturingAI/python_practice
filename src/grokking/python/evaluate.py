@@ -1,24 +1,29 @@
-def apply_operation(func):
-    #print(f'Outer Function Operation setup for {func.__name__}')
-    def operate(n1, n2):
-        print(f'Applying Operation {func.__name__}')
-        result = func(n1, n2)
-        print(f'Result Computed for {func.__name__} and result is {result}')
-        return result
-    return operate
+class RegistryMeta(type):
+    _registry = {}
+    def __new__(cls, name, bases, attrs):
+        print(f'Invoking for {name},{bases} and {attrs}')
+        new_class = super().__new__(cls,name,bases, attrs)
 
-def add(n1, n2):
-    return n1 + n2
+        if name != 'PaymentProcessor':
+            cls._registry[name] = new_class
+        return new_class
 
-def subtract(n1, n2):
-    return n2-n1
+class PaymentProcessor(metaclass=RegistryMeta):
+    def process(self): pass
 
+class PayPal(PaymentProcessor):
+    def process(self):
+        print('Paypal Processor')
 
-addition_op = apply_operation(add)
-sub_op = apply_operation(subtract)
+class Swift(PaymentProcessor):
+    def process(self):
+        print('Swift Payment Processor')
 
-print(f'Original Name of Function `add` is {add.__name__}')
-print(f'Wrapper Name of Function `add` is {addition_op.__name__}')
-print(f'Original Name of Function `subtract` is {subtract.__name__}')
-print(f'Wrapper Name of Function `subtract` is {sub_op.__name__}')
+class Paytm(PaymentProcessor):
+    def process(self):
+        print('Paytm Payment Processor')
 
+print(f'Available Payment Modes {RegistryMeta._registry.keys()}')
+
+invoke_processor = RegistryMeta._registry['Paytm']
+invoke_processor().process()

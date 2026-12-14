@@ -2125,4 +2125,323 @@ Wrapper Name of Function `subtract` is operate
 """
 ```
 **Decorator and Metadata problem handling**
+As we know decoarator is a outer level nested functions that returns the wrapper function where actual implementation exists, however this is used with `@` on top of the invoking function to validate or log the generic logic for any function on which it is getting called. 
+```python
+import functools
 
+
+def validate_positive(target_func):
+    @functools.wraps(target_func)
+    def wrapper(*args,**kwargs):
+        for a in args:
+            if not isinstance(a,int) or a <= 0:
+                raise ValueError('Number should be positive')
+        for k,v in kwargs.items():
+            if not isinstance(v,int) or v <= 0:
+                raise ValueError('Number should be positive')
+        return target_func(*args,**kwargs)
+    return wrapper
+
+
+@validate_positive
+def divide(a,b):
+    return a/b
+
+print(divide(1,1))
+print(divide(a=1,b=1))
+"""
+O/P:
+1.0
+1.0
+"""
+```
+**Decorator with Parameters**
+Decorator with parameters is used to handle more generic logic like retries on top of the function that is getting failed and user can pass the number of re-tries, it is called as factory decorator.
+```python
+import functools
+import time
+
+
+def retires(attempts):
+    def decorator(target_func):
+        @functools.wraps(target_func)
+        def wrapper(*args,**kwargs):
+            curr_attemp = 0
+            exponential_delay = 1
+            while curr_attemp < attempts:
+                try:
+                    result = target_func(*args,**kwargs)
+                    return result
+                except Exception as ex:
+                    print(f'Warning:: {curr_attemp} failed retrying...')
+                    curr_attemp += 1
+                    exponential_delay *=2
+                    time.sleep(exponential_delay)
+                    if curr_attemp == attempts:
+                        print(f'All reties {attempts} failed. Check Network Settings')
+                        raise
+
+        return wrapper
+    return decorator
+
+
+@retires(attempts=2)
+def divide(a,b):
+    return a/b
+
+
+print(divide(1,2))
+print(divide(1,0))
+"""
+O/P:
+0.5
+Warning:: 0 failed retrying...
+Warning:: 1 failed retrying...
+Traceback (most recent call last):
+  File "/Users/rohitraj/IdeaProjects/python_practice/src/grokking/python/evaluate.py", line 34, in <module>
+    print(divide(1,0))
+          ^^^^^^^^^^^
+  File "/Users/rohitraj/IdeaProjects/python_practice/src/grokking/python/evaluate.py", line 13, in wrapper
+    result = target_func(*args,**kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/rohitraj/IdeaProjects/python_practice/src/grokking/python/evaluate.py", line 30, in divide
+    return a/b
+           ~^~
+ZeroDivisionError: division by zero
+All reties 2 failed. Check Network Settings
+"""
+```
+
+**Custom Context Manager**
+Creating a Custom Context manager involves the definition of dunder methods `__enter__`, `__exit__`, where the initialization and tear-down logic is written.
+```python
+class MyContext:
+
+    def __init__(self,name):
+        self.name = name
+
+    def __new__(cls, *args, **kwargs):
+        return super().__new__(cls)
+
+    def __enter__(self):
+        self.name = self.name.upper()
+        print('Enter into My Context Logic')
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        if exc_type is None and exc_val is None and exc_tb is None:
+            return True
+        print(exc_type,exc_val,exc_tb)
+        return False # Propagets the Error so that further exection can be blocked outside the with block. (Setting it to `True` will assume that at exit the error has been handled
+
+
+with MyContext('rohit') as mc:
+    print(f'Handling Inside Context {mc.name}')
+    if mc.name == 'ROHIT':
+        raise ValueError('Error in Number')
+    else:
+        print(mc.name)
+    print('Execution is Completed')
+print('Outside with Block')
+
+
+"""
+O/P:
+Enter into My Context Logic
+Handling Inside Context ROHIT
+<class 'ValueError'> Error in Number <traceback object at 0x13705f240>
+Outside with Block
+"""
+```
+
+**Important Questions**
+
+**1. In this manual wrapper example, why does the final line produce a TypeError?**
+```python
+def add(a, b):
+    return a + b
+
+def logger(func):
+    def wrapper():
+        print("Calling function...")
+        return func()
+    return wrapper
+
+add = logger(add)
+add(5, 10)
+```
+Answer → The wrapper function inside logger is not defined with *args and **kwargs, so it cannot accept the arguments (5, 10) passed to add.
+The new add (which is actually wrapper) is defined as def wrapper(). It accepts zero arguments. However, we try to call it add(5, 10). Python raises a TypeError because the wrapper’s signature does not match the call. A proper wrapper should accept *args and **kwargs to handle any arguments the original function might expect.
+
+**2. What is the correct order of execution for stacked decorators?**
+```python
+def decorator_a():
+   # Assuming it is a decorator
+   pass
+
+def decorator_b():
+   # Assuming it is a decorator
+   pass
+
+@decorator_a
+@decorator_b
+def my_func():
+    pass
+```
+Answer → decorator_a wraps decorator_b, which wraps my_func. When called, logic usually flows A -> B -> func -> B -> A.
+Decorators are applied from bottom to top (inner to outer). my_func is passed to decorator_b, and the result of that is passed to decorator_a. This results in decorator_a being the outermost layer.
+
+**3. Consider this custom context manager. What happens when the code runs?**
+```python
+class MyContext:
+    def __enter__(self):
+        print("Enter")
+        return self
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        print("Exit")
+        return False # Propagate error
+
+with MyContext():
+    print("Inside")
+    raise ValueError("Oops")
+    print("End Inside")
+```
+Answer → Prints: "Enter", "Inside", "Exit", then crashes with ValueError. "End Inside" is skipped.
+The flow is:
+```text
+__enter__ runs ("Enter").
+Body runs ("Inside").
+ValueError is raised.
+"End Inside" is skipped.
+__exit__ runs immediately ("Exit").
+__exit__ returns False, so the exception continues to bubble up, crashing the program.
+```
+
+### Python rumtime
+There are many metadata methods through which we can do interospection of the python runtime.
+
+**`globals()`** This is used to return the list of all the attribute details, imports and other functions defined in the class on which globals() is invoked, it returns the dictionary.
+**`getattr()`** This is a dynamic way to access the attribute of an object.
+```python
+class UserConfig:
+    namespace = globals()
+    def __init__(self,name,age):
+        self.name = name
+        self.age = age
+
+    def validate_age(self):
+        return self.age < 18
+
+if __name__ == '__main__':
+    uc = UserConfig('Rohit',34)
+    name = getattr(uc,'name','UNKNOWN')
+    age = getattr(uc,'age','UNKNOWN')
+    salary = getattr(uc,'salary','UNKNOWN')
+    print(f'User Name {name} of age = {age} and Salary is {salary}')
+
+"""
+O/P:
+User Name Rohit of age = 34 and Salary is UNKNOWN
+"""
+```
+**setattr** This is used to set the value to the object dynamically, either the new value or modifying existing attribute.
+```python
+class UserConfig:
+    namespace = globals()
+    def __init__(self,name,age):
+        self.name = name
+        self.age = age
+
+    def validate_age(self):
+        return self.age < 18
+
+if __name__ == '__main__':
+    uc = UserConfig('Rohit',34)
+    ## Setting Salary
+    setattr(uc,'salary',10000)
+    name = getattr(uc,'name','UNKNOWN')
+    age = getattr(uc,'age','UNKNOWN')
+    salary = getattr(uc,'salary','UNKNOWN')
+    print(f'User Name {name} of age = {age} and Salary is {salary}')
+
+"""
+O/P:
+User Name Rohit of age = 34 and Salary is 10000
+"""
+```
+**hasattr** and **delattr** These two metadata function is used to check and delete the attribute over an object, this is basically a sanitization operations.
+```python
+class UserConfig:
+    namespace = globals()
+    def __init__(self,name,age):
+        self.name = name
+        self.age = age
+
+    def validate_age(self):
+        return self.age < 18
+
+if __name__ == '__main__':
+    uc = UserConfig('Rohit',34)
+    ## Setting Salary
+    setattr(uc,'salary',10000)
+    name = getattr(uc,'name','UNKNOWN')
+    age = getattr(uc,'age','UNKNOWN')
+    salary = getattr(uc,'salary','UNKNOWN')
+    print(f'User Name {name} of age = {age} and Salary is {salary}')
+    ## Checking and Removing 'Salary' attribute, considering it is a sensitive informaiton
+    if hasattr(uc,'salary'):
+        delattr(uc,'salary')
+    salary = getattr(uc,'salary','UNKNOWN')
+    print(f'User Name {name} of age = {age} and Salary is {salary}')
+
+"""
+O/P:
+User Name Rohit of age = 34 and Salary is 10000
+User Name Rohit of age = 34 and Salary is UNKNOWN
+"""
+```
+### Automatic Registry
+Registring the different types of Sub-class automatically under a Registry so that if the sub-class is created using the parent class then it will be automatically be available for access to the user, just by passing name.
+```python
+class RegistryMeta(type):
+   _registry = {}
+   def __new__(cls, name, bases, attrs):
+      print(f'Invoking for {name},{bases} and {attrs}')
+      new_class = super().__new__(cls,name,bases, attrs)
+
+      if name != 'PaymentProcessor':
+         cls._registry[name] = new_class
+      return new_class
+
+class PaymentProcessor(metaclass=RegistryMeta):
+   def process(self): pass
+
+class PayPal(PaymentProcessor):
+   def process(self):
+      print('Paypal Processor')
+
+class Swift(PaymentProcessor):
+   def process(self):
+      print('Swift Payment Processor')
+
+class Paytm(PaymentProcessor):
+   def process(self):
+      print('Paytm Payment Processor')
+
+print(f'Available Payment Modes {RegistryMeta._registry.keys()}')
+
+invoke_processor = RegistryMeta._registry['Paytm']
+invoke_processor().process()
+
+"""
+
+O/P:
+Invoking for PaymentProcessor,() and {'__module__': '__main__', '__qualname__': 'PaymentProcessor', 'process': <function PaymentProcessor.process at 0x10e29cc20>}
+Invoking for PayPal,(<class '__main__.PaymentProcessor'>,) and {'__module__': '__main__', '__qualname__': 'PayPal', 'process': <function PayPal.process at 0x138502480>}
+Invoking for Swift,(<class '__main__.PaymentProcessor'>,) and {'__module__': '__main__', '__qualname__': 'Swift', 'process': <function Swift.process at 0x1385011c0>}
+Invoking for Paytm,(<class '__main__.PaymentProcessor'>,) and {'__module__': '__main__', '__qualname__': 'Paytm', 'process': <function Paytm.process at 0x138500860>}
+Available Payment Modes dict_keys(['PayPal', 'Swift', 'Paytm'])
+Paytm Payment Processor
+
+"""
+```
