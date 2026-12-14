@@ -1,34 +1,24 @@
-import asyncio
-async def ekyc_client():
-    print('E-KYC process started for Client')
-    await asyncio.sleep(10) ## Call this in the first order in gather() which takes maximum time
-    return 'E-KYC process completed for Client'
+def apply_operation(func):
+    #print(f'Outer Function Operation setup for {func.__name__}')
+    def operate(n1, n2):
+        print(f'Applying Operation {func.__name__}')
+        result = func(n1, n2)
+        print(f'Result Computed for {func.__name__} and result is {result}')
+        return result
+    return operate
+
+def add(n1, n2):
+    return n1 + n2
+
+def subtract(n1, n2):
+    return n2-n1
 
 
-async def account_onboard():
-    print('Onboarding client')
-    await ekyc_client()
-    return 'Onboarding Completed'
+addition_op = apply_operation(add)
+sub_op = apply_operation(subtract)
 
-async def pay_intrest():
-    print('Adding Intrest to the Client account')
-    await asyncio.sleep(5)
-    raise ZeroDivisionError('Account Balance is Zero, so no interest is paid')
+print(f'Original Name of Function `add` is {add.__name__}')
+print(f'Wrapper Name of Function `add` is {addition_op.__name__}')
+print(f'Original Name of Function `subtract` is {subtract.__name__}')
+print(f'Wrapper Name of Function `subtract` is {sub_op.__name__}')
 
-async def request_statement():
-    print('Statement Request for the Client')
-    await asyncio.sleep(3)
-    return 'Statement Request sent successfully to client email'
-
-async def main_agg():
-    results = await asyncio.gather(
-        account_onboard(),
-        pay_intrest(),
-        request_statement(),
-        return_exceptions=True
-    )
-    return results
-
-if __name__ == '__main__':
-    result = asyncio.run(main_agg())
-    print(result)

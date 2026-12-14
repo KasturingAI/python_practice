@@ -2016,3 +2016,113 @@ Answer → Approximately 3 seconds (max of 1, 3, 2). `gather` runs the tasks con
 Answer → Unpredictable variable modification due to pre-emptive context switching. The OS pre-emptively schedules threads; the switch can happen at any bytecode instruction, potentially corrupting the shared state if locks aren’t used. `asyncio` uses cooperative multitasking: context switches only happen at explicit await points, making state management much more predictable and often removing the need for locks in simple cases.
 
 ### Advances Functions and Decorators
+Higher-order wrapper function can be treated as a python object where it can be passed into another function.
+
+Function as a primary object:
+```python
+def add(n1, n2):
+    return n1+n2
+def subtract(n1, n2):
+    return n1-n2
+
+def mul(n1, n2):
+    return n1*n2
+
+def divide(n1, n2):
+    if n2 <= 0:
+        raise ZeroDivisionError('Cannot divide by Zero')
+    return n1/n2
+
+operations = {
+    "add":add,
+    "subtract":subtract,
+    "multiply":mul,
+    "divide":divide
+}
+
+def execute(func, val1, val2):
+    result = func(val1,val2)
+    print(f'Executed Operation {func} on values {val1}, {val2} and result = {result}')
+    return result
+
+print(execute(operations['subtract'],1,2))
+"""
+O/P:
+Executed Operation <function subtract at 0x10de06020> on values 1, 2 and result = -1
+-1
+"""
+```
+**Wrappers** is the function in python that encloses another function within it. It is used to return the inner function as object and take arbitary values to apply the operation of the inner function on the variable assigned to it.
+```python
+def apply_operation(func):
+    print(f'Outer Function Operation setup for {func.__name__}')
+    def operate(n1, n2):
+        print(f'Applying Operation {func.__name__}')
+        result = func(n1, n2)
+        print(f'Result Computed for {func.__name__} and result is {result}')
+        return result
+    return operate
+
+def add(n1, n2):
+    return n1 + n2
+
+def subtract(n1, n2):
+    return n2-n1
+
+
+addition_op = apply_operation(add)
+sub_op = apply_operation(subtract)
+
+print(addition_op(1,2))
+print(sub_op(1,2))
+
+"""
+O/P:
+Outer Function Operation setup for add
+Outer Function Operation setup for subtract
+Applying Operation add
+Result Computed for add and result is 3
+3
+Applying Operation subtract
+Result Computed for subtract and result is 1
+1
+"""
+```
+**The Identity Issue**
+However the problem with the inner enclosed function is that it looses its metadata information like name will be returned as the `inner` function name, and the orignial name of the function (target) will be lost.
+```python
+def apply_operation(func):
+    #print(f'Outer Function Operation setup for {func.__name__}')
+    def operate(n1, n2):
+        print(f'Applying Operation {func.__name__}')
+        result = func(n1, n2)
+        print(f'Result Computed for {func.__name__} and result is {result}')
+        return result
+    return operate
+
+def add(n1, n2):
+    return n1 + n2
+
+def subtract(n1, n2):
+    return n2-n1
+
+
+addition_op = apply_operation(add)
+sub_op = apply_operation(subtract)
+
+print(f'Original Name of Function `add` is {add.__name__}')
+print(f'Wrapper Name of Function `add` is {addition_op.__name__}')
+print(f'Original Name of Function `subtract` is {subtract.__name__}')
+print(f'Wrapper Name of Function `subtract` is {sub_op.__name__}')
+
+
+"""
+O/P:
+Original Name of Function `add` is add
+Wrapper Name of Function `add` is operate
+Original Name of Function `subtract` is subtract
+Wrapper Name of Function `subtract` is operate
+"""
+```
+**Decorator and Metadata problem handling**
+
