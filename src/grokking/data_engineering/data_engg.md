@@ -71,7 +71,7 @@ Processing of the data also has two different types of the data capturing method
 1. Full-load Snapshot → Where the Ingestion pipeline will take the complete snapshot of the data while extracting from the source and inserting into the centralized system, benefits are that in case any of the batches are missed, it will refresh in the next batch as it is taking a full load of snapshot.
 2. Incremental Load → Is the Ingestion where the data is loaded that is changed from the previous batch, the downside is if the previous batch is missed and data got updated, then that update will be missed in the Data warehouse.
 
-**Stream Ingestion** As opposed to batch Ingestion, where the data is loaded in the batches, stream ingestion can load the data as soon as the data is available at the source, it is mostly real time. major Streaming platform is Apache Kafka, where the data is delivered **At most once**, **At Least once** and **Exactly once**.
+**Stream Ingestion** As opposed to batch Ingestion, where the data is loaded in the batches, stream ingestion can load the data as soon as the data is available at the source, it is mostly real time. Major Streaming platform is Apache Kafka, where the data is delivered **At most once**, **At Least once** and **Exactly once**.
 **At most once** means the data should be delivered zero or at most one times. **At least once** means the data will be delivered one or more than one times making sure that the data is not missed, and **exactly once** means the data should be delivered only one time and there is no duplicate processing of the data while streaming.
 
 **Failure Messages** In the case of both Batch Ingestion and Stream Ingestion, there are chances that the data processing can be failed during ingestion due to many reasons like a target system is not ready, queue is full, message size exceeds, message TTL expired, a message can't be processed due to format issues or faulty records. Batch processing is completely atomic in nature, which means the batch records are inserted in full or nothing, it will never be a case that a partial batch of records is inserted, therefore, to handle some business / infra failure scenario, we implemnet dead-letter queue where the faulty records are inserted for analysis and can be re-processed later. (In some cases like ttl, timeout, queue is full.)
@@ -83,7 +83,7 @@ There are different types of a network communication model:
 1. Websocket → Where there is a bidirectional connection is established between the client and server so that as soon as the network packets are available in client or server, the data can be sent over the network, it is mainly used for messaging apps.
 2. HTTP POST or PUT → Unlike web-socket, where the connection is bidirectional and the connection is always active between the client and the server until one of the party drops, and it is always available and process the data in real time, so that if client or server is ready to send the data can be transmitted quickly to each other end, whereas in HHTP is uni-directional which means the connection is active from only one side and is more relevant for Push mechanism where the client needs to send the data to the Destination.
 
-Pull mechanism is when the destination or target extracts the data from the Source (HTTP GET/ kafka), where the information is stored in the source system and a target system is polling the information on a periodic basis. 
+Pull mechanism is when the destination or target extracts the data from the Source (HTTP GET/ kafka), where the information is stored in the source system and a target system is polling the information periodically. 
 
 ### Ingestion Methods
 There are different methods through which the data will be available to the target system:
@@ -202,3 +202,118 @@ DIMENSIONAL TABLE (ORDER)
     - CUSTOMER_DELIVERY_ADDRESS
 ```
 As we can see, the FACT table contains the primary key information of all the dimensional tables, whereas the dimensional table mostly contains the details and can scale horizontally if the number of columns increases. 
+
+### Data Quality
+Data Quality can be measured in terms of data correctness, accuracy, freshness breaking schema changes, duplicate data. Data Quality can be validated in terms of:
+
+1. **Business Dimensions** → In terms of business dimensions, data quality can be validated like allowable values of a column, maximum or minimum length of the values in the column, correct column name, correct column description, any specific pattern like special characters, symbols (dollars, INR), etc.
+2. **Technical Dimensions** → In terms of technical dimensions, data quality can be validated in terms of structure and accessibility of the table and its values; it is subdivided into five major areas:
+   - Availability → Data is highly dreadily available for the authorized users.
+   - Freshness → Most up-to-date information for all the readers reading the data from the table.
+   - Uniqueness → The uniqueness of the records or assets that has to be the same for all the readers.
+   - Completeness → All the data points related to the assets should be available in the relevant table.
+   - Schema Validate → Breaking Schema change has to be handled, and any change in the data should prevent it from breaking the schema, it has to be handled and validated properly before applying the changes to the table.
+### Avro Schema Validation 
+Serialization is a technique of translating the object into a format that can easily be stored, transported and reconstructed later. For example → Text content of the file can be converted to binary format and later reconstructed back to text format at the server's end, the process of reconstructing the original format of the data from the serialized object is known as deserialization.
+Avro Schema extension is `.avsc`, and data file is `.avro` and it contains the schema definition along with the user's data in the format, therefore serializing the data along with the scheam and later when deserialized the schema and data can be validated at the deserializer's end.
+
+**orders.avsc**
+```json
+{
+  "type": "record",
+  "name": "Order",
+  "namespace": "com.example.ecommerce",
+  "doc": "Schema representing a customer purchase order",
+  "fields": [
+    {
+      "name": "order_id",
+      "type": "string"
+    },
+    {
+      "name": "customer_id",
+      "type": "long"
+    },
+    {
+      "name": "order_timestamp",
+      "type": {
+        "type": "long",
+        "logicalType": "timestamp-millis"
+      }
+    },
+    {
+      "name": "status",
+      "type": {
+        "type": "enum",
+        "name": "OrderStatus",
+        "symbols": ["PENDING", "PAID", "SHIPPED", "DELIVERED", "CANCELLED"]
+      },
+      "default": "PENDING"
+    },
+    {
+      "name": "total_amount",
+      "type": "double"
+    },
+    {
+      "name": "discount_code",
+      "type": ["null", "string"],
+      "default": null
+    },
+    {
+      "name": "items",
+      "type": {
+        "type": "array",
+        "items": {
+          "type": "record",
+          "name": "OrderItem",
+          "fields": [
+            { "name": "sku", "type": "string" },
+            { "name": "quantity", "type": "int" },
+            { "name": "unit_price", "type": "double" }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+**order_records.avro**
+```json
+[
+  {
+    "order_id": "ORD-2026-8841",
+    "customer_id": 10492,
+    "order_timestamp": 1797402180000,
+    "status": "PAID",
+    "total_amount": 149.98,
+    "discount_code": "WELCOME10",
+    "items": [
+      {
+        "sku": "KB-MECH-01",
+        "quantity": 1,
+        "unit_price": 119.99
+      },
+      {
+        "sku": "MS-PAD-XL",
+        "quantity": 1,
+        "unit_price": 29.99
+      }
+    ]
+  },
+  {
+    "order_id": "ORD-2026-8842",
+    "customer_id": 10510,
+    "order_timestamp": 1797405780000,
+    "status": "PENDING",
+    "total_amount": 45.00,
+    "discount_code": null,
+    "items": [
+      {
+        "sku": "USB-C-HUB",
+        "quantity": 1,
+        "unit_price": 45.00
+      }
+    ]
+  }
+]
+
+```
