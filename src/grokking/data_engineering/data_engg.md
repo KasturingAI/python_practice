@@ -145,3 +145,15 @@ flowchart LR
     B <--> C[Worker Node A]
     B <--> D[Worker Node B]
 ```
+### Data Modeling
+The process of converting a business requirement into a visual representation of the data and relationship among the data points is known as data modeling. 
+- **Conceptual data model** is defined as the modeling process that starts with high-level abstraction. A typical way to visualize a conceptual model is through ER diagrams.
+- **Defining a business process** in terms of data modeling is to define the key entities in the business use-case. For example, in an account-opening platform we need an Account, Customer, Transaction entity to carry out a basic transaction.
+- **Logical/Physical Data Models** is more granular level of details where entities are defined with the details of attributes like for Account entity we need `account_id`, `fk_customer_id`, `account_type`, `balance`, for Customer we have `customer_id`,`customer_name`,`age`,`location` and `kyc_status`, Transaction entiy contains `transaction_id`, `account_from`, `account_to`, `date_of_timestamp`, `amount_transfer`.
+  - It contains **Primary Key** and **Foreign Key** details, data types and so on.
+- **Granularity** refers to the level of detail at which the data is stored in a single table, lower the granularity may lead to the duplication of the certain records and capture too much information to the single table.
+- **Normalization** is a database design technique used to remove the data redundancy within the relational database. This is accompanied by decomposing the large table into smaller logical units. 
+  - **1NF (1st Normal Form)** → Each table cell should contain a single value and each record must be unique.
+  - **2NF (2nd Normal Form)** → Be in 1NF, Each non-key attribute should be fully dependent on the key attributes. For example -> Adding Customer Name in the Order Table (order_id, customer_id) voilates the 2NF as `customer_name` is non-key attributes and can be determined by `customer_id` only, thus showing the partial dependency.
+  - **3NF (3rd Normal Form)** → Be in 2NF, each of the non-key attributes should be determined to use key attributes (primary key or composite key) and should not be determined by any other non-key. (No Transitive Dependency)
+
