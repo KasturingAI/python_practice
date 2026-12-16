@@ -154,6 +154,51 @@ The process of converting a business requirement into a visual representation of
 - **Granularity** refers to the level of detail at which the data is stored in a single table, lower the granularity may lead to the duplication of the certain records and capture too much information to the single table.
 - **Normalization** is a database design technique used to remove the data redundancy within the relational database. This is accompanied by decomposing the large table into smaller logical units. 
   - **1NF (1st Normal Form)** → Each table cell should contain a single value and each record must be unique.
-  - **2NF (2nd Normal Form)** → Be in 1NF, Each non-key attribute should be fully dependent on the key attributes. For example -> Adding Customer Name in the Order Table (order_id, customer_id) voilates the 2NF as `customer_name` is non-key attributes and can be determined by `customer_id` only, thus showing the partial dependency.
+  - **2NF (2nd Normal Form)** → Be in 1NF, Each non-key attribute should be fully dependent on the key attributes. For example → Adding Customer Name in the Order Table (order_id, customer_id) voilates the 2NF as `customer_name` is non-key attributes and can be determined by `customer_id` only, thus showing the partial dependency.
   - **3NF (3rd Normal Form)** → Be in 2NF, each of the non-key attributes should be determined to use key attributes (primary key or composite key) and should not be determined by any other non-key. (No Transitive Dependency)
 
+**Dimensional Modeling**
+In every organization, information serves two main purposes – Operational System and Analytical System. Operational systems in 3NF and involve main business operations like taking orders, handling transactions, resolving customer's ticket, etc., where the data is generated continuously in real time as business proceeds. Operational databases are OLTP (Online Transaction processing) whose main task is to keep the latest records for each key attribute and provide realtime and low latency to the users. While operational databases are performant they are not best suited for analytical data as these can become complex when comes to business decision-making and analysis, therefore, we use Analytical database which is a OLAP (Online analytical processing) databases which contains the data that is not always normalized rather keeping the result of JOINs and other aggregation into one table for quick analysis of the data specific to a business.
+
+While discussing OLAP database strategy, Kimball's dimensions are really popular with another name as STAR schema, as its name suggests it involves a star-like structure centered with FACT table and surrounded with DIMENSIONAL table.
+```mermaid
+    flowchart TD
+        A1[Dimensional table] ---- Center((FACT))
+        A2[Dimensional table] ---- Center
+        A3[Dimensional table] ---- Center
+        Center ---- A4[Dimensional table]
+        Center ---- A5[Dimensional table]
+        Center ---- A6[Dimensional table]
+```
+FACT table contains the key information like the primary key of the dimensional tables like Sales Tables, Transactions Tables, Product Tables, etc.
+```sql
+FACT
+    - PRODUCT_ID
+    - SALES_ID
+    - ORDER_ID
+    - TRANSACTION_ID
+    
+DIMENSIONAL TABLE (SALES)
+    - SALES_ID
+    - CUSTOMER_ID
+    - VENDOR_ID
+    - STORE_LOC
+    - CUSTOMER_ADDRESS
+
+DIMENSIONAL TABLE (PRODUCT)
+    - PRODUCT_ID
+    - PRODUCT_NAME
+    - DESCRIPTION
+    - EXPIRY_DATE
+    - MFG_DATE
+    - CATEGORY
+
+DIMENSIONAL TABLE (ORDER)
+    - ORDER_ID
+    - PRODUCT_ID
+    - PRODUCT_NAME
+    - ORDER_DATE
+    - CUSTOMER_ID
+    - CUSTOMER_DELIVERY_ADDRESS
+```
+As we can see, the FACT table contains the primary key information of all the dimensional tables, whereas the dimensional table mostly contains the details and can scale horizontally if the number of columns increases. 
