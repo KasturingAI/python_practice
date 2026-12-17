@@ -15,13 +15,9 @@ def create_capped_collection():
             {'user_id':4,"name":'Santra',"phone":9458499306,"address":{"street":"Wallstreet","city":"Newyork","country":"USA"},"timestamp":datetime.now(timezone.utc)}
         ]
         cursor = coll.insert_many(users)
-        fetch_all = coll.find({})
+        fetch_all = coll.find_one({'user_id':1})
         all_users = []
-        while True:
-            try:
-                all_users.append(next(fetch_all))
-            except StopIteration:
-                break
+        print(all_users.append(fetch_all))
         print(f'Row inserted with payload:\n{all_users}')
         coll.drop()
 

@@ -18,20 +18,17 @@ def create_capped_collection():
             {'user_id':4,"name":'Santra',"phone":9458499306,"address":{"street":"Wallstreet","city":"Newyork","country":"USA"},"timestamp":datetime.now(timezone.utc)}
         ]
         cursor = coll.insert_many(users)
-        fetch_all = coll.find({})
+        fetch_all = coll.find_one({'user_id':1})
         all_users = []
-        while True:
-            try:
-                all_users.append(next(fetch_all))
-            except StopIteration:
-                break
+        print(all_users.append(fetch_all))
         print(f'Row inserted with payload:\n{all_users}')
         coll.drop()
 
 create_capped_collection()
 
+
 Row inserted with payload:
-[{'_id': ObjectId('6b23450bc87f766a6cc854dc'), 'user_id': 1, 'name': 'John', 'phone': 9458499303, 'address': {'street': 'Wallstreet', 'city': 'Newyork', 'country': 'USA'}, 'timestamp': datetime.datetime(2026, 12, 17, 2, 12, 27, 189000)}, {'_id': ObjectId('6b23450bc87f766a6cc854dd'), 'user_id': 2, 'name': 'Alice', 'phone': 9458499304, 'address': {'street': 'Wallstreet', 'city': 'Newyork', 'country': 'USA'}, 'timestamp': datetime.datetime(2026, 12, 17, 2, 12, 27, 189000)}, {'_id': ObjectId('6b23450bc87f766a6cc854de'), 'user_id': 3, 'name': 'Mary', 'phone': 9458499305, 'address': {'street': 'Wallstreet', 'city': 'Newyork', 'country': 'USA'}, 'timestamp': datetime.datetime(2026, 12, 17, 2, 12, 27, 189000)}, {'_id': ObjectId('6b23450bc87f766a6cc854df'), 'user_id': 4, 'name': 'Santra', 'phone': 9458499306, 'address': {'street': 'Wallstreet', 'city': 'Newyork', 'country': 'USA'}, 'timestamp': datetime.datetime(2026, 12, 17, 2, 12, 27, 189000)}]
+[{'_id': ObjectId('6b23580460a8c1509e3d4cab'), 'user_id': 1, 'name': 'John', 'phone': 9458499303, 'address': {'street': 'Wallstreet', 'city': 'Newyork', 'country': 'USA'}, 'timestamp': datetime.datetime(2026, 12, 17, 3, 33, 24, 441000)}]
 """
 
 escaped_code = html.escape(raw_code.strip())
