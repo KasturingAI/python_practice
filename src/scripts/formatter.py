@@ -1,14 +1,10 @@
 import html
 
 raw_code = """
-query = {
-    "nums":{"$all":[6]}
-}
-fetch_all = coll.find(query)
-        
-{'_id': ObjectId('6b23f41b72f79849d801e005'), 'user_id': 2, 'name': 'Alice', 'phone': 9458499304, 'address': {'street': 'Wallstreet', 'city': 'Newyork', 'country': 'USA'}, 'timestamp': datetime.datetime(2026, 12, 17, 14, 39, 23, 217000), 'nums': [6, 7, 8]}
-{'_id': ObjectId('6b23f41b72f79849d801e006'), 'user_id': 3, 'name': 'Mary', 'phone': 9458499305, 'address': {'street': 'Wallstreet', 'city': 'Newyork', 'country': 'USA'}, 'timestamp': datetime.datetime(2026, 12, 17, 14, 39, 23, 217000), 'nums': [6, 7]}
-{'_id': ObjectId('6b23f41b72f79849d801e007'), 'user_id': 3, 'name': 'Mary', 'phone': 9458499305, 'address': {'street': 'Wallstreet', 'city': 'Newyork', 'country': 'USA'}, 'timestamp': datetime.datetime(2026, 12, 17, 14, 39, 23, 217000), 'nums': [6]}
+query = {}
+fetch_all = coll.find(query,{"address":0,"nums":0,"summary":0}).sort('nums',-1).limit(1)
+
+{'_id': ObjectId('6b2488f062fd3a7f46e581d9'), 'user_id': 4, 'name': 'Santra', 'phone': 9458499306, 'timestamp': datetime.datetime(2026, 12, 18, 1, 14, 24, 640000)}
 """
 
 escaped_code = html.escape(raw_code.strip())

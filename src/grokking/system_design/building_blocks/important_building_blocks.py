@@ -10,7 +10,7 @@ def create_capped_collection():
         db = client['log']
         db.drop_collection('logger')
         coll = db.create_collection('logger',capped=True,size=2046,max=10)
-        coll.create_index({"name":"text"})
+        #coll.create_index({"name":"text"})
         users = [
             {'user_id':1,"name":'John Doe',"phone":9458499303,"address":{"street":"Wallstreet","city":"Newyork","country":"USA"},"timestamp":datetime.now(timezone.utc),"nums":[1,2], "summary":"This is summary field"},
             {'user_id':2,"name":'Alice',"phone":9458499304,"address":{"street":"Wallstreet","city":"Newyork","country":"USA"},"timestamp":datetime.now(timezone.utc),"nums":[3,4,5]},
@@ -22,10 +22,8 @@ def create_capped_collection():
         ]
         coll.insert_many(users)
 
-        query = {
-            "nums":{"$all":[6]}
-        }
-        fetch_all = coll.find(query)
+        query = {}
+        fetch_all = coll.find(query,{"address":0,"nums":0,"summary":0}).sort('nums',-1).limit(1)
         while True:
             try:
                 print(next(fetch_all))
