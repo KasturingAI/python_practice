@@ -30,10 +30,10 @@ class Solution047:
             return self.__find_capacity__(arr, low, high, days)
         return low
 
-    def shipWithinDays(self,weights, days):
-        low = max(weights)
-        high = sum(weights)
-        min_cap = self.__find_capacity__(weights, low, high, days)
+    def minEatingSpeed(self,piles, h):
+        low = max(piles)
+        high = sum(piles)
+        min_cap = self.__find_capacity__(piles, low, high, h)
         return min_cap
 
 if __name__ == '__main__':
