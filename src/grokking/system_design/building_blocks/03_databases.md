@@ -14,27 +14,38 @@ Important Properties of Relational Database: (ACID)
 - Isolation → Concurrent transactions don't affect each other. The final state of the database should be as if the operations were executed sequentially.
 - Durability → Once the transaction is commited it should survive permanently in spite of system failure or re-start.
 
+### Choosing Right Database
+
+| Characteristics | SQL Databases                                                                        | NoSQL Databases                                                                     |
+|-----------------|--------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------|
+| Data Volume     | A relational database is best suited for storing the data that doesn't fit in memory | NoSQL database are fit for the larger volume of data that is larger                 |
+| Data Schema     | A relational database is best for the data that is having predefined schema          | NoSQL database that is best suited for the data that doesn't have predefined schema |
+| Data Processing | A relational database is best suited for the Transactional Processing                | No SQL database is best suited for analytical data processing                       |
+
+
 **PostgreSQL**
+**1. SQL Operations in postgres**
 
-**1. How to create a schema, table and attribute relation between tables?**
-```postgresql
-create schema if not exists NAMED_SCHEMA;
+| Operation                       | syntax                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | Example                                                                                                                                                                                                                                                            |
+|---------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Create Database                 | CREATE DATABASE <database_name> WITH <options>                                                                                                                                                                                                                                                                                                                                                                                                                                                       | CREATE DATABASE audit WITH ONWER = postgres                                                                                                                                                                                                                        |
+| CREATE SCHEMA                   | CREATE SCHEMA <schema_name>                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | CREATE SCHEMA logger_schema                                                                                                                                                                                                                                        |  
+| CREATE TABLE                    | CREATE TABLE <table_name> (<column_name> <data_type>,<column_name> <data_type> constraint primary key (<column_name>))                                                                                                                                                                                                                                                                                                                                                                               | CREATE TABLE LOGGER (user_id number, user_name varchar(100) NOT NULL,department varchar(50) DEFAULT 'Engineering', programming_langauges text[], rate number, constraint PRIMARY KEY (user_id), constraint FOREIGN KEY (fk_<col_name>) references USER(other_id)); |
+| DROP DATABASE                   | DROP DATABASE IF EXISTS <database_name>                                                                                                                                                                                                                                                                                                                                                                                                                                                              | DROP DATABASE IF EXISTS audit                                                                                                                                                                                                                                      |
+| ALTER DATABASE                  | ALTER DATABASE <old_name> RENAME TO <new_name>                                                                                                                                                                                                                                                                                                                                                                                                                                                       | ALTER DATABASE audit RENAME TO department_audit                                                                                                                                                                                                                    |
+| DROP TABLE                      | DROP TABLE IF EXISTS <table_name>                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | DROP TABLE IF EXISTS logger                                                                                                                                                                                                                                        |
+| ALTER TABLE                     | ALTER TABLE <old_name> RENAME TO <new_name>                                                                                                                                                                                                                                                                                                                                                                                                                                                          | ALTER TABLE logger RENAME TO department_logger;                                                                                                                                                                                                                    |
+| ALTER TABLE (add Column)        | ALTER TABLE <table_name> ADD COLUMN <new_col_name> <data_type> <NOT NULL / DEFAULT> '<default_value>'                                                                                                                                                                                                                                                                                                                                                                                                | ALTER TABLE logger ADD COLUMN logger_reference numeric DEFAULT 0;                                                                                                                                                                                                  |
+| ALTER TABLE (drop Column)       | ALTER TABLE <table_name> DROP COLUMN IF EXISTS <column_name>                                                                                                                                                                                                                                                                                                                                                                                                                                         | ALTER TABLE logger DROP COLUMN IF EXISTS logger_reference                                                                                                                                                                                                          |
+| ALTER TABLE (setting default)   | ALTER TABLE <table_name> ALTER COLUMN <column_name> SET DEFAULT <defualt_value>                                                                                                                                                                                                                                                                                                                                                                                                                      | ALTER TABLE logger ALTER COLUMN logger_reference SET DEFAULT 0                                                                                                                                                                                                     |
+| ALTER TABLE (drop Default)      | ALTER TABLE <table_name> ALTER COLUMN <column_name> DROP DEFAULT                                                                                                                                                                                                                                                                                                                                                                                                                                     | ALTER TABLE logger ALTER COLUMN logger_reference DROP DEFAULT                                                                                                                                                                                                      |
+| ALTER TABLE (adding Constraint) | ALTER TABLE <table_name> ADD CONSTRAINT <constraint_name> <constraint_type> (<column_name>). <br/>Following are the Constraint Types:<br/>PRIMARY_KEY<br/>UNIQUE<br/>NOT NULL<br/>DEFAULT<br/>CHECK<br/>FOREIGN_KEY                                                                                                                                                                                                                                                                                  | ALTER TABLE logger ADD CONSTRAINT fk_user_id FOREIGN KEY Developer(developer_id);                                                                                                                                                                                  |
+| Data Types                      | There are different types of data type classification in Postgres:<br/>-**Boolean** -> The boolean data type stores True/False, but there is also "Unknown" state to store NULL, boolean data type is used with logical operations like AND, OR etc.<br/>-**String** -> There are two type of String data type, "VARCHAR(n)" and "CHAR(n)", Varchar is used to store the string of variable length upto "n" characters and Char is used to store the string exactly of length n.<br/>-**Numeric** -> |                                                                                                                                                                                                                                                                    |
 
-create table NAMED_SCHEMA.TABLE_1(
-    primary_id numeric,
-    name varchar(100),
-    attribute jsonb,
-    
-    constraint pk_key primary key (primary_id)                                 
-);
-create table NAMED_SCHEMA.TABLE_2(
-    secondary_id numeric,
-    name varchar(100),
-    attribute_json jsonb,
-    constraint pk_scd_id primary key (secondary_id),
-    constraint fk_primary_key foreign key (secondary_id) references NAMED_SCHEMA.TABLE_1(primary_id)
-);
-```
+
+
+
+
 **2. How to create a re-usable pool for connecting with postgreSQL in python?**
 ```python
 from psycopg_pool import ConnectionPool
@@ -191,8 +202,113 @@ O/P:
 MongoDB uses index to improve the query performance by creating meaningful indexes. Indexes are the fundamental database concept that improve the performance of the read operation on any database.
 
 **Text Index**
+We can create text index in mongodb to fasten the search using "$text" and "$search", without text index on the field the text and search won't work and throws an excepton
+```python
+from datetime import datetime, timezone
+
+from pymongo import MongoClient,InsertOne, UpdateOne, UpdateMany, DeleteOne, DeleteMany
+
+def create_client():
+    return MongoClient('mongodb://127.0.0.1:27017')
+
+def bulk_operation():
+    with create_client() as client:
+        db = client['audit']
+        db.drop_collection('logger')
+        coll = db.create_collection('logger',capped=True,max=1000,size=32000)
+        try:
+            operations = [
+                InsertOne({'user_id':1,'name':'John','runnable':['Python','Java','Angular','SQL'],"timestamp":datetime.now(timezone.utc),"rate":40}),
+                InsertOne({'user_id':2,'name':'Annie','runnable':['Python','Java','Angular','SQL'],"timestamp":datetime.now(timezone.utc),"rate":400}),
+                InsertOne({'user_id':3,'name':'Martha','runnable':['Python','Angular','SQL'],"timestamp":datetime.now(timezone.utc),"rate":20}),
+                InsertOne({'user_id':4,'name':'Ferry','runnable':['Python','Cython','R','SQL'],"timestamp":datetime.now(timezone.utc),"rate":49}),
+                InsertOne({'user_id':5,'name':'Roger','runnable':['Ruby','SQL','C++','C'],"timestamp":datetime.now(timezone.utc),"rate":34}),
+                UpdateOne({"user_id":{"$eq":1}},{"$set":{"rate":56}}),
+                UpdateOne({"user_id":{"$eq":1}},{"$set":{"rate":56}}),
+                UpdateMany({"user_id":{"$in":[1,3]}},{"$set":{"rate":56}}),
+                DeleteOne({"user_id":{"$eq":1}}),
+                DeleteMany({"user_id":{"$in":[2,3]}}),
+                InsertOne({'user_id':2,'name':'Annie','runnable':['Python','Java','Angular','SQL'],"timestamp":datetime.now(timezone.utc),"rate":400}),
+                InsertOne({'user_id':3,'name':'Martha','runnable':['Python','Angular','SQL'],"timestamp":datetime.now(timezone.utc),"rate":20})
+            ]
+
+            coll.bulk_write(operations)
+            coll.create_index({'name':'text'})
+            fetch_cursor = coll.find({"$text":{"$search":"Annie"}})
+            while True:
+                try:
+                    print(next(fetch_cursor))
+                except StopIteration:
+                    break
+        except Exception as e:
+            print(f"Exception Occurred {e}")
 
 
+
+bulk_operation()
+"""
+O/P:
+{'_id': ObjectId('6b26005a8d7e4d38219d8fa0'), 'user_id': 2, 'name': 'Annie', 'runnable': ['Python', 'Java', 'Angular', 'SQL'], 'timestamp': datetime.datetime(2026, 12, 19, 3, 56, 10, 59000), 'rate': 400}
+"""
+```
+
+**Aggregation Pipeline**
+We can define the pipelines where we need to first filter based on the criteria, then we need to apply group `{$group:{"$_id":<field>,"alias":{"$agg_func":"$<actual_field_name>"}}}`
+```python
+from datetime import datetime, timezone
+
+from pymongo import MongoClient,InsertOne, UpdateOne, UpdateMany, DeleteOne, DeleteMany
+
+def create_client():
+    return MongoClient('mongodb://127.0.0.1:27017')
+
+def bulk_operation():
+    with create_client() as client:
+        db = client['audit']
+        db.drop_collection('logger')
+        coll = db.create_collection('logger',capped=True,max=1000,size=32000)
+        try:
+            operations = [
+                InsertOne({'user_id':1,'name':'John',"department":"Data Science",'runnable':['Python','Java','Angular','SQL'],"timestamp":datetime.now(timezone.utc),"rate":40}),
+                InsertOne({'user_id':2,'name':'Annie',"department":"Data Science",'runnable':['Python','Java','Angular','SQL'],"timestamp":datetime.now(timezone.utc),"rate":400}),
+                InsertOne({'user_id':3,'name':'Martha',"department":"Data Science",'runnable':['Python','Angular','SQL'],"timestamp":datetime.now(timezone.utc),"rate":20}),
+                InsertOne({'user_id':4,'name':'Ferry',"department":"AI and ML",'runnable':['Python','Cython','R','SQL'],"timestamp":datetime.now(timezone.utc),"rate":49}),
+                InsertOne({'user_id':5,'name':'Roger',"department":"AI and ML",'runnable':['Ruby','SQL','C++','C'],"timestamp":datetime.now(timezone.utc),"rate":34}),
+                UpdateOne({"user_id":{"$eq":1}},{"$set":{"rate":56}}),
+                UpdateOne({"user_id":{"$eq":1}},{"$set":{"rate":56}}),
+                UpdateMany({"user_id":{"$in":[1,3]}},{"$set":{"rate":56}}),
+                DeleteOne({"user_id":{"$eq":1}}),
+                DeleteMany({"user_id":{"$in":[2,3]}}),
+                InsertOne({'user_id':2,'name':'Annie',"department":"Data Science",'runnable':['Python','Java','Angular','SQL'],"timestamp":datetime.now(timezone.utc),"rate":400}),
+                InsertOne({'user_id':3,'name':'Martha',"department":"Data Science",'runnable':['Python','Angular','SQL'],"timestamp":datetime.now(timezone.utc),"rate":20})
+            ]
+
+            coll.bulk_write(operations)
+            ## Count the Users using Python
+            pipeline =  [
+                {"$match":{"runnable":{"$eq":"Python"}}},
+                {"$group":{"_id":"$department","total_users":{"$sum":"$user_id"},"total_rate":{"$sum":"$rate"},"max_rate":{"$max":"$rate"}}}
+            ]
+
+            cursor = coll.aggregate(pipeline)
+            while True:
+                try:
+                    print(next(cursor))
+                except StopIteration:
+                    break
+        except Exception as e:
+            print(f"Exception Occurred {e}")
+
+
+
+bulk_operation()
+
+"""
+O/P:
+{'_id': 'AI and ML', 'total_users': 4, 'total_rate': 49, 'max_rate': 49}
+{'_id': 'Data Science', 'total_users': 5, 'total_rate': 420, 'max_rate': 400}
+"""
+```
 
 ### Cache (Redis)
 Cache is mostly getting used for read-heavy application where strong consistency can be compromised over high availability. It stores the data in the form of a key-value pair and can be accessed by the application to get the data rather than reading it directly from the primary source. It is mostly getting used when the data is rarely changing, and little inconsistency is acceptable given that ttl (time-to-live) is set to some value where data will refresh in the cache in the given iterval of time.
