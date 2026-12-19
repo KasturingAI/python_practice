@@ -190,6 +190,8 @@ O/P:
 ***3. What is Index in MongoDB and how it helps and how to use it?**
 MongoDB uses index to improve the query performance by creating meaningful indexes. Indexes are the fundamental database concept that improve the performance of the read operation on any database.
 
+**Text Index**
+
 
 
 ### Cache (Redis)
