@@ -12,7 +12,7 @@ Important Properties of Relational Database: (ACID)
 - Atomicity → All the operations are atomic units, either all the statement goes through or nothing (rollback).  
 - Consistency → Database remains consistence before and after database operation, it should enforce the schema rules.
 - Isolation → Concurrent transactions don't affect each other. The final state of the database should be as if the operations were executed sequentially.
-- Durability → Once the transaction is commited it should survive permanently in spite of system failure or re-start.
+- Durability → Once the transaction is committed, it should survive permanently in spite of system failure or re-start.
 
 ### Choosing Right Database
 
@@ -26,26 +26,397 @@ Important Properties of Relational Database: (ACID)
 **PostgreSQL**
 **1. SQL Operations in postgres**
 
-| Operation                       | syntax                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | Example                                                                                                                                                                                                                                                            |
-|---------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Create Database                 | CREATE DATABASE <database_name> WITH <options>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | CREATE DATABASE audit WITH ONWER = postgres                                                                                                                                                                                                                        |
-| CREATE SCHEMA                   | CREATE SCHEMA <schema_name>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | CREATE SCHEMA logger_schema                                                                                                                                                                                                                                        |  
-| CREATE TABLE                    | CREATE TABLE <table_name> (<column_name> <data_type>,<column_name> <data_type> constraint primary key (<column_name>))                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | CREATE TABLE LOGGER (user_id number, user_name varchar(100) NOT NULL,department varchar(50) DEFAULT 'Engineering', programming_langauges text[], rate number, constraint PRIMARY KEY (user_id), constraint FOREIGN KEY (fk_<col_name>) references USER(other_id)); |
-| DROP DATABASE                   | DROP DATABASE IF EXISTS <database_name>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | DROP DATABASE IF EXISTS audit                                                                                                                                                                                                                                      |
-| ALTER DATABASE                  | ALTER DATABASE <old_name> RENAME TO <new_name>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | ALTER DATABASE audit RENAME TO department_audit                                                                                                                                                                                                                    |
-| DROP TABLE                      | DROP TABLE IF EXISTS <table_name>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | DROP TABLE IF EXISTS logger                                                                                                                                                                                                                                        |
-| ALTER TABLE                     | ALTER TABLE <old_name> RENAME TO <new_name>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | ALTER TABLE logger RENAME TO department_logger;                                                                                                                                                                                                                    |
-| ALTER TABLE (add Column)        | ALTER TABLE <table_name> ADD COLUMN <new_col_name> <data_type> <NOT NULL / DEFAULT> '<default_value>'                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | ALTER TABLE logger ADD COLUMN logger_reference numeric DEFAULT 0;                                                                                                                                                                                                  |
-| ALTER TABLE (drop Column)       | ALTER TABLE <table_name> DROP COLUMN IF EXISTS <column_name>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | ALTER TABLE logger DROP COLUMN IF EXISTS logger_reference                                                                                                                                                                                                          |
-| ALTER TABLE (setting default)   | ALTER TABLE <table_name> ALTER COLUMN <column_name> SET DEFAULT <defualt_value>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | ALTER TABLE logger ALTER COLUMN logger_reference SET DEFAULT 0                                                                                                                                                                                                     |
-| ALTER TABLE (drop Default)      | ALTER TABLE <table_name> ALTER COLUMN <column_name> DROP DEFAULT                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | ALTER TABLE logger ALTER COLUMN logger_reference DROP DEFAULT                                                                                                                                                                                                      |
-| ALTER TABLE (adding Constraint) | ALTER TABLE <table_name> ADD CONSTRAINT <constraint_name> <constraint_type> (<column_name>). <br/>Following are the Constraint Types:<br/>PRIMARY_KEY<br/>UNIQUE<br/>NOT NULL<br/>DEFAULT<br/>CHECK<br/>FOREIGN_KEY                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | ALTER TABLE logger ADD CONSTRAINT fk_user_id FOREIGN KEY Developer(developer_id);                                                                                                                                                                                  |
-| Data Types                      | There are different types of data type classification in Postgres:<br/>-**Boolean** -> The boolean data type stores True/False, but there is also "Unknown" state to store NULL, boolean data type is used with logical operations like AND, OR etc.<br/>-**String** -> There are two type of String data type, "VARCHAR(n)" and "CHAR(n)", Varchar is used to store the string of variable length upto "n" characters and Char is used to store the string exactly of length n.<br/>-**Numeric** -> It includes "SmallInt", "Integer", "BigInt", "Decimal", "Numeric", "Real", "Double", "Precision", "SmallSerial","Serial", "BigSerial"<br/>-**Date/Time types** -> It contains "Date", "Time", "Timestamp", "Time". <br/>-**Array** ->  |                                                                                                                                                                                                                                                                    |
+| Operation                                                                 | syntax                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | Example                                                                                                                                                                                                                                                            |
+|---------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Create Database                                                           | CREATE DATABASE <database_name> WITH <options>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | CREATE DATABASE audit WITH ONWER = postgres                                                                                                                                                                                                                        |
+| CREATE SCHEMA                                                             | CREATE SCHEMA <schema_name>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | CREATE SCHEMA logger_schema                                                                                                                                                                                                                                        |  
+| CREATE TABLE                                                              | CREATE TABLE <table_name> (<column_name> <data_type>,<column_name> <data_type> constraint primary key (<column_name>))                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | CREATE TABLE LOGGER (user_id number, user_name varchar(100) NOT NULL,department varchar(50) DEFAULT 'Engineering', programming_langauges text[], rate number, constraint PRIMARY KEY (user_id), constraint FOREIGN KEY (fk_<col_name>) references USER(other_id)); |
+| DROP DATABASE                                                             | DROP DATABASE IF EXISTS <database_name>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | DROP DATABASE IF EXISTS audit                                                                                                                                                                                                                                      |
+| ALTER DATABASE                                                            | ALTER DATABASE <old_name> RENAME TO <new_name>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | ALTER DATABASE audit RENAME TO department_audit                                                                                                                                                                                                                    |
+| DROP TABLE                                                                | DROP TABLE IF EXISTS <table_name>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | DROP TABLE IF EXISTS logger                                                                                                                                                                                                                                        |
+| ALTER TABLE                                                               | ALTER TABLE <old_name> RENAME TO <new_name>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | ALTER TABLE logger RENAME TO department_logger;                                                                                                                                                                                                                    |
+| ALTER TABLE (add Column)                                                  | ALTER TABLE <table_name> ADD COLUMN <new_col_name> <data_type> <NOT NULL / DEFAULT> '<default_value>'                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | ALTER TABLE logger ADD COLUMN logger_reference numeric DEFAULT 0;                                                                                                                                                                                                  |
+| ALTER TABLE (drop Column)                                                 | ALTER TABLE <table_name> DROP COLUMN IF EXISTS <column_name>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | ALTER TABLE logger DROP COLUMN IF EXISTS logger_reference                                                                                                                                                                                                          |
+| ALTER TABLE (setting default)                                             | ALTER TABLE <table_name> ALTER COLUMN <column_name> SET DEFAULT <defualt_value>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | ALTER TABLE logger ALTER COLUMN logger_reference SET DEFAULT 0                                                                                                                                                                                                     |
+| ALTER TABLE (drop Default)                                                | ALTER TABLE <table_name> ALTER COLUMN <column_name> DROP DEFAULT                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | ALTER TABLE logger ALTER COLUMN logger_reference DROP DEFAULT                                                                                                                                                                                                      |
+| ALTER TABLE (adding Constraint)                                           | ALTER TABLE <table_name> ADD CONSTRAINT <constraint_name> <constraint_type> (<column_name>). <br/>Following are the Constraint Types:<br/>PRIMARY_KEY<br/>UNIQUE<br/>NOT NULL<br/>DEFAULT<br/>CHECK<br/>FOREIGN_KEY                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | ALTER TABLE logger ADD CONSTRAINT fk_user_id FOREIGN KEY Developer(developer_id);                                                                                                                                                                                  |
+| Data Types                                                                | There are different types of data type classification in Postgres:<br/>-**Boolean** -> The boolean data type stores True/False, but there is also "Unknown" state to store NULL, boolean data type is used with logical operations like AND, OR etc.<br/>-**String** -> There are two type of String data type, "VARCHAR(n)" and "CHAR(n)", Varchar is used to store the string of variable length upto "n" characters and Char is used to store the string exactly of length n.<br/>-**Numeric** -> It includes "SmallInt", "Integer", "BigInt", "Decimal", "Numeric", "Real", "Double", "Precision", "SmallSerial","Serial", "BigSerial"<br/>-**Date/Time types** -> It contains "Date", "Time", "Timestamp", "Time". <br/>-**Array** -> To insert any data of same data type in group we use array `insert into table_t (user_id, departments) values (1,ARRAY['OPS','DATA ENGG','AI']);`<br/>- **Enumeration** -> To pass the list of allowed values to the table's column we use enumeration. `CREATE TYPE allowed_status AS ENUM ('active','in-active');`<br/>`CREATE TABLE table_t (user_id numeric, status allowed_status);` |                                                                                                                                                                                                                                                                    |
+| Arithematic and Comparison (+, -, *, /, %)                                | This is used to compute the sum of numeric columns                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | SELECT 1+2 as sum, 2-1 as diff, 2*1 as prod, 4/2 as div, 4%2 as mod from DUAL;                                                                                                                                                                                     |
+| Comparison Operators (=, !=, <, > , >=, <=, LIKE, NOT LIKE , BETWEEN, IN) | This is mostly used under where condition that is used to select the set of records matching criteria                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |                                                                                                                                                                                                                                                                    |
+| Logical Operators (AND, OR, NOT, ANY, ALL)                                | AND = Returns TRUE if all condition met, OR = Returns if any on of the condition met, NOT is the negation of the criteria, ANY and ALL is when any/all the sub-query met the condition                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | SELECT * FROM CUSTOMERS WHERE age < ANY (SELECT avg(age) from USERS)                                                                                                                                                                                               |
+| Data Manipulation (INSERT)                                                | This command is used to insert the record into the database tables                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | INSERT INTO <table_name> column_name_1,column_name_2 VALUES (<value_1>, <value_2>),(<value_1>, <value_2>),...(<value_1>, <value_2>)                                                                                                                                |
+| Data Manipulation (INSERT from Query)                                     | This command is used to select the records from one table and insert into another table                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | INSERT INTO <table_name> SELECT * from table_1 where <cond>)                                                                                                                                                                                                       |
+| Data Manipulation (INSERT from Query - Specific Columns)                  | This command is used to insert specific columns from the another table                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | INSERT INTO <table_name> column_name_1,column_name_2 SELECT col_1,col_2 FROM table_1                                                                                                                                                                               |
+| Data Manipulation (UPDATE)                                                | This command is used to udpate the set of record(s) in a table based on given condition and with the update value of the column                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | UPDATE <table_name> SET <column> = <value>, <column_2> = <value_2> WHERE <condition>                                                                                                                                                                               |
+| Data Manipulation (ON UPDATE CASCASDE)                                    | As name suggests, UPDATE CASCADE option is set using DDL commands that signifies that if the data is changes in one table then the tables dependent on the other table's values should also get updated                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |                                                                                                                                                                                                                                                                    |
+| Data Manipulation (RETURNING with UPDATE Command)                         | We can use `RETURNING` keyword with `UPDATE` command to return the updated data                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | UPDATE EMPLOYEE SET salary = 15000 * 1.12 where name = 'John' RETURNING salary;                                                                                                                                                                                    |
+| Data Presentation (LIMIT)                                                 | `LIMIT` command is used to limit the result to certain number of rows                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | SELECT * FROM EMPLOYEE LIMIT 100;                                                                                                                                                                                                                                  |
+| Data Presentation (OFFSET)                                                | `OFFSET` command is used to skip the number of results from the top and then show the results                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | SELECT * FROM EMPLOYEE LIMIT 100 OFFSET 5; (Starting from 5th ROW -> 100th row)                                                                                                                                                                                    |
+| Data Presentation (ORDER BY)                                              | `ORDER BY` command is used to order the results in specific order (asc by default)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | SELECT * FROM EMPLOYEE ORDER BY EMP_ID desc;                                                                                                                                                                                                                       |
+| Data Presentation (JOIN)                                                  | Select * from <table_1> join <table_2> on <condition>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | select e.* from EMPLOYEE e INNER JOIN DEPARTMENT d on e.dept_id = d.department_id;                                                                                                                                                                                 |
+| INNER JOIN                                                                | It is the intersection of the data present in two tables on join                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |                                                                                                                                                                                                                                                                    |
+| LEFT OUTER JOIN                                                           | It is the data present and the joined data with right side of the join, if the right side of data is not having associated data from table on left then it will return NULL                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | Select * from Employee e LEFT JOIN Department d on e.dwpt_id = d.department_id;                                                                                                                                                                                    |
+| RIGHT OUTER JOIN                                                          | It is the data present in the right side of the JOIN and if no data is present on the left side of the data then it wil be NULL                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | select * from Employee e right join department d on e.dept_id = d.department_id;                                                                                                                                                                                   |
 
 
+### Postgres Indexes
+An index in a database is a data structure that allows faster retrieval of the data from the table. When we run the queries, then, a database uses the index to quickly retrieve the data by using index to quickly locate the requested information instead of scanning through every row in the table.
+There are different types of postgres indexes: 
+1. **B-Tree**: This is a most commonly used index in postgres where a database automatically creates the index on range check (`WHERE x > 5 and x < 10`) or partial match (`X LIKE 'Postgre%'`). 
+2. **Hash**: This is best suited for exact match (`Where x =5`).
+
+| Operation    | Description                                                                                                                         | Example                                                | 
+|--------------|-------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------|
+| CREATE INDEX | This command is used to create the index in the database; CREATE INDEX <index_name> ON <table_name> (column_name_1, column_name_2); | CREATE INDEX name_index on EMPLOYEE (name,department); |
+| REINDEX      | This command is used to re-build a failed index or index that is not optimal; REBUILD INDEX <index_name>                            | REBUILD INDEX name_index;                              |
+| DROP INDEX   | This command is used to drop the index                                                                                              | DROP INDEX name_index;                                 |
+
+### Complex Data Types in Postgres
+- **Array data type** → We declare the column name followed by datatype, and square (open and close braces) represents the data type of the array.
+
+```postgresql
+-- Data Definition 
+CREATE TABLE EMPLOYEE(
+    emp_id numeric,
+    name varchar(100),
+    department varchar(100)[],
+    salary numeric,
+    constraint pk_emp_id primary key (emp_id)
+);
+-- Data Definition (Insert)
+insert into EMPLOYEE (emp_id, name, department, salary) values (1,'Rohit Raj',Array ['Core Engineering','Data Engineering','AI Engineering', 'AWM'],5000000);
+-- Data Retrieval 
+select EMPLOYEE.department[0] from EMPLOYEE where emp_id = '1';
+update EMPLOYEE set department = array_append(department,'GCM') where emp_id = '1'
+```
+
+| Operation                   | Description                                                        | Example                                                                    |
+|-----------------------------|--------------------------------------------------------------------|----------------------------------------------------------------------------| 
+| ARRAY[]                     | It is used to insert the values in the array                       | insert into <table_name> (arr_col) values (ARRAY[])                        |
+| Concatination (\|\|)        | It is used to concatination the two array                          | select department  Array['CIB','CCB'] from EMPLOYEE where emp_id = '1';    |
+| Intersection (&&)           | It is used to find the intersection between the two arrays         | select department && Array['DEPT','IPS'] from EMPLOYEE where emp_id = '1'; |
+| Equality (=)                | It is used to check if two arrays are equal                        | select department = Array['CIB','CCB'] from EMPLOYEE where emp_id = '1';   |
+| `array_append(array, elem)` | It is used to add an element into the array at the end             | select array_append(department,'CIB') from EMPLOYEE where emp_id = '1';    |
+| `array_prepend(array,elem)` | It is used to prepend the element into the array the the beginning | select array_prepend(department,'CIB') from EMPLOYEE where emp_id = '1';   |
+| `array_remove(array, elem)` | It is used to remove the element from the array                    | select array_remove(department,'CIB') from EMPLOYEE where emp_id = 1;      | 
+| `array_length(array)`       | It is used to return the number of elements from the array         | select array_length(department) from EMPLOYEE where emp_id = 1;            |
+
+- **JSON Data Type** → In Postgres, we can store JSON as an object instead of just text and take full advantage of the JSON object and postgres DB features such as indexing, fast retrieval, etc. There are two JSON datatype in Postgres:
+  - **JSON** → This is the plain text format where the JSON is stored as a key-value pair in the table.
+  - **JSONB** → This is the condensed form of JSON text data where the JSON data is converted in the binary format and can be queried as JSON data. 
+```postgresql
+CREATE TABLE EMPLOYEE (
+    emp_id numeric,
+    name varchar(100),
+    address JSONB,
+    constraint pk_id PRIMARY KEY (emp_id)        
+);
+
+insert into EMPLOYEE (emp_id, name, address) values (1,'Rohit Raj','{"is_active":"True","address":{"street":"123 Main Street","city":"Newyork","state":"NY","zipcode":"A2NRt5"}}');
+select '{"age":34,"sex":"Male","address":{"street":"123 Main Street","city":"Newyork","state":"NY","zipcode":"A2NRt5"}}'::jsonb ?| array['address','is_active'] from EMPLOYEE where emp_id = 1;
+```
+
+| Operators | Description                                                 | Example                                                                                                                                                                                           |
+|-----------|-------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| ->        | Access a key of the JSON object and returns the JSON object | select address -> 'address' from EMPLOYEE where emp_id = 1;                                                                                                                                       |
+| ->>       | Retrieves the value of the key of the JSON in text format   | select address ->> 'address' from EMPLOYEE where emp_id = 1;                                                                                                                                      |
+| -         | Remove the Key from the JSON object                         | select address - 'address' from EMPLOYEE where emp_id = 1;                                                                                                                                        |
+| ?         | Check if the key exists in the JSONB object                 | select address ? 'address' from EMPLOYEE where emp_id = 1;                                                                                                                                        |
+| ?&        | Check if all the keys exists in the JSONB object            | select address ?& array['address','is_active'] from EMPLOYEE where emp_id = 1;                                                                                                                    | 
+| ?\|       | Check if any of the keys exists in the JSONB object         | select '{"age":34,"sex":"Male","address":{"street":"123 Main Street","city":"Newyork","state":"NY","zipcode":"A2NRt5"}}'::jsonb ? \| array['address','is_active'] from EMPLOYEE where emp_id = 1; |
 
 
+- **Regular Expression in Postgres**
+Regular expressions are used to match the pattern of a string using given manipulating tools like `SELECT`, `UPDATE`, `DELETE`.
+```postgresql
+CREATE TABLE EMPLOYEE (
+    emp_id numeric,
+    name varchar(100),
+    dept_code char(5),
+    date_of_joining date,
+    constraint pk_id primary key (emp_id)
+);
 
+insert into EMPLOYEE (emp_id, name, dept_code, date_of_joining) values (1,'Rohit Raj','GBMPL',01-09-2025);
+
+select * from EMPLOYEE where name ~ 'Rohit';
+update EMPLOYEE set dept_code = REGEXP_REPLACE('MPL$','PPL');
+select * from EMPLOYEE where name ~* '^Ro'; -- ro and Ro and RO
+
+```
+
+| Metachar Operation | Description                                                                                                      | Example                                                                      |
+|--------------------|------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------|
+| []                 | Represents the range of set of characters to match                                                               | select * from EMPLOYEE where date_of_joining ~ '[0-9]{2}-[0-9]{2}-[0-9]{4}'; |
+| .                  | Represents any single character                                                                                  | We use "." to match any character                                            | select * from EMPLOYEE where name ~ 'b';|
+| *                  | Represnts zero or more occurrance of preceeding characters                                                       | select * from EMPLOYEE where name ~ 'Rohit*';                                |
+| +                  | Represents one or more occurrence of the preceeding characters                                                   | select * from EMPLOYEE where name ~ 'Rohit+';                                |
+| ^                  | Represents the beginning of the succeeding character of the string                                               | select * from EMPLOYEE where name ~ '^Ro';                                   |
+| $                  | Represnets the ending of the character with the succeeding character of the string                               | select * from EMPLOYEE where name ~ 'Ro$';                                   |
+| {m}                | Represents exactly m characters of the preceeding character or group                                             | select * from EMPLOYEE where date_of_joining ~ '[0-9]{2}-[0-9]{2}-[0-9]{4}'; | 
+| {m,n}              | Represents minimum "m" or maximum "n" characters for the precedding group                                        | select * from EMPLOYEE where name ~ '[Rohit]{1,3}';                          |
+| {m,}               | Represents minimum occurrence of the given patterns atleast m times and more than that in the given query string | select * from EMPLOYEE where name ~ '[Rohit]{1,}';                           |
+| ~*                 | Represents case insensitive match                                                                                | select * from EMPLOYEE where name ~* '^Ro'; -- ro and Ro and RO              | 
+
+### Database View in Postgres
+Database views are the virtual table that is created on the top of the actual physical table using a select statement by joining them together and get the curated columns from the tables. Using views, we can expose the desired columns from the users while hiding the complex logic that is required to get the data in the underlying view. 
+```postgresql
+
+CREATE TABLE DEPARTMENT (
+    dept_id numeric,
+    dept_name varchar(100),
+    location varchar(100),
+    skills text[],
+    constraint pk_dept_id primary key (dept_id)
+                    
+);
+
+CREATE  TABLE EMPLOYEE (
+    emp_id numeric,
+    dept_id numeric,
+    name varchar(100),
+    salary double precision,
+    age numeric,
+    date_of_joining date,
+    constraint pk_id primary key (emp_id),
+  constraint fk_d_id foreign key (dept_id) references DEPARTMENT(dept_id)
+);
+
+
+-- Suppose we need to get the employee, department and skills by joining two tables, therefore for n number of consumers they need to write the repetitive query, therefore as a producer we will create a view that contains this information and share with all the users.
+
+CREATE  VIEW EMP_DEPT_VIEW AS 
+  (select e.emp_id, d.dept_id, d.skills from EMPLOYEE e inner join DEPARTMENT d on e.dept_id = d.dept_id);
+```
+
+**Types of View**
+- TEMP View → This type of view is created for the current session and gets deleted itself once the session is over. 
+```postgresql
+CREATE TABLE DEPARTMENT (
+                          dept_id numeric,
+                          dept_name varchar(100),
+                          location varchar(100),
+                          skills text[],
+                          constraint pk_dept_id primary key (dept_id)
+
+);
+
+CREATE  TABLE EMPLOYEE (
+                         emp_id numeric,
+                         dept_id numeric,
+                         name varchar(100),
+                         salary double precision,
+                         age numeric,
+                         date_of_joining date,
+                         constraint pk_id primary key (emp_id),
+                         constraint fk_d_id foreign key (dept_id) references DEPARTMENT(dept_id)
+);
+
+create temp view emp_temp as 
+select emp_id, dept_id, name from EMPLOYEE where emp_id = 1;
+```
+
+- **Materialized View** → It is a type of view that is created using complex logic of the JOINs or aggregation functions to create a curated view for the clients, and it can be refreshed periodically manually, it is not refreshed automatically if any of the updates is triggered on the base tables.
+```postgresql
+
+CREATE TABLE DEPARTMENT (
+    dept_id numeric,
+    dept_name varchar(100),
+    location varchar(100),
+    skills text[],
+    constraint pk_dept_id primary key (dept_id)
+                    
+);
+
+CREATE  TABLE EMPLOYEE (
+    emp_id numeric,
+    dept_id numeric,
+    name varchar(100),
+    salary double precision,
+    age numeric,
+    date_of_joining date,
+    constraint pk_id primary key (emp_id),
+  constraint fk_d_id foreign key (dept_id) references DEPARTMENT(dept_id)
+);
+
+
+-- Suppose we need to get the employee, department and skills by joining two tables, therefore for n number of consumers they need to write the repetitive query, therefore as a producer we will create a view that contains this information and share with all the users.
+
+CREATE MATERIALIZED VIEW EMP_DEPT_VIEW AS 
+  (select e.emp_id, d.dept_id, d.skills from EMPLOYEE e inner join DEPARTMENT d on e.dept_id = d.dept_id);
+
+REFRESH MATERIALIZED VIEW EMP_DEPT_VIEW;
+```
+**Functions and Triggers** – How it can be used to conditionally refresh a matview based on a certain condition
+As we know materialized view needs a manual refresh, and it is not feasible to remember to refresh the materialized view manually all the time specially when we have large number of materialized views or millions of transactions taking place on a table, therefore we need some trigger mechanism that will trigger a mechanism which will automatically refresh the materialized view on any insert of update on the base table.
+```postgresql
+CREATE TABLE DEPARTMENT (
+                          dept_id numeric,
+                          dept_name varchar(100),
+                          location varchar(100),
+                          skills text[],
+                          constraint pk_dept_id primary key (dept_id)
+
+);
+
+CREATE  TABLE EMPLOYEE (
+                         prev_id numeric,
+                         emp_id numeric,
+                         dept_id numeric,
+                         name varchar(100),
+                         salary double precision,
+                         age numeric,
+                         date_of_joining date,
+                         constraint pk_id primary key (emp_id),
+                         constraint fk_d_id foreign key (dept_id) references DEPARTMENT(dept_id)
+);
+
+
+-- Suppose we need to get the employee, department and skills by joining two tables, therefore for n number of consumers they need to write the repetitive query, therefore as a producer we will create a view that contains this information and share with all the users.
+
+CREATE MATERIALIZED VIEW EMP_DEPT_VIEW AS
+(select e.prev_id,e.emp_id, d.dept_id, d.skills from EMPLOYEE e inner join DEPARTMENT d on e.dept_id = d.dept_id);
+
+CREATE OR REPLACE FUNCTION refresh_emp_dept_update() RETURNS TRIGGER
+LANGUAGE plpgsql 
+AS $$ 
+BEGIN 
+    UPDATE EMP_DEPT_VIEW SET prev_id = OLD.emp_id,dept_id= NEW.dept_id where emp_id = NEW.emp_id;
+    RETURN NEW;
+END;
+    $$;
+    
+CREATE OR REPLACE FUNCTION upate_skills() RETURNS TRIGGER 
+LANGUAGE plpgsql AS $$
+BEGIN 
+    update EMP_DEPT_VIEW set skills = NEW.skills where dept_id = NEW.dept_id; RETURN NEW;
+END;$$;
+CREATE OR REPLACE TRIGGER update_trigger AFTER UPDATE ON EMPLOYEE FOR EACH ROW EXECUTE PROCEDURE refresh_emp_dept_update();
+CREATE OR REPLACE TRIGGER update_trigger AFTER UPDATE ON DEPARTMENT FOR EACH ROW EXECUTE PROCEDURE upate_skills();
+```
+
+### Creating a Sequence
+A sequence is a generation of the incremental unique numbers:
+```postgresql
+CREATE SEQUENCE id_seq 
+START WITH 1 
+INCREMENT BY 2
+MAXVALUE 1000000
+MINVALUE 1
+NO CYCLE;
+```
+The above sequence will generate the unique numbers and get exhausted after max value (NO CYCLE) and increment the value by 2. (1,3,5,...).
+```postgresql
+create or replace function next_seq() returns numeric
+language plpgsql as $$
+declare 
+    next_val int;
+begin 
+    select nextval('id_seq') into next_val; return next_val;
+end; $$;
+
+select next_seq(); -- 1
+select next_seq(); -- 3 
+select next_seq(); -- 5
+```
+
+### Transaction Lock
+Transaction Lock can be defined as the LOCK applied on the DB table so that only one process at a time can access the table and perform modification on the read, so that other processes (READ/WRITE) can't get the data or update the data on the table until the LOCK is released.
+```postgresql
+CREATE TABLE DEPARTMENT (
+                          dept_id numeric,
+                          dept_name varchar(100),
+                          location varchar(100),
+                          skills text[],
+                          constraint pk_dept_id primary key (dept_id)
+
+);
+
+CREATE  TABLE EMPLOYEE (
+                         prev_id numeric,
+                         emp_id numeric,
+                         dept_id numeric,
+                         name varchar(100),
+                         salary double precision,
+                         age numeric,
+                         date_of_joining date,
+                         constraint pk_id primary key (emp_id),
+                         constraint fk_d_id foreign key (dept_id) references DEPARTMENT(dept_id)
+);
+
+LOCK TABLE EMPLOYEE IN EXCLUSIVE MODE; -- This will lock the table until the commit/rollabck is executed. (EXCLUSIVE Mode will lock the entire rows and columns of the table so that no other process can access it).
+COMMIT; -- At this point the lock on the EMPLOYEE table will be reelased.
+```
+
+### Database Replication and types
+Database replication can be defined as the process of copying the data from one database to another database to ensure "High availability", "Load Balancing", "Disaster Recovery". There are four main types of replication method in postgres:
+- Streaming-based replication → This is a standard way of replication where the primary database writes to (WAL) Write ahead logs, and it will constantly send the data to the replication databases. 
+- Trigger-based replication → This involves the need of a trigger to replicate the data from the primary source of data to replications. It is a special event that automatically occurs when certain events occur like `insert`, `update`, `delete`.
+- Schedule-based replication → This involves the replication that is scheduled at the end of the business data to replicate the data from primary to all the replication databases. 
+- Sync/Async replication → Synchronous replication is the replication method where first primary is updated and then the replication process will start to stream the data to the other replication databases and once all the databases are updated it will return acknoledgement to the user for successful transaction, if any of the replication database failed, then entire transactions will be rolled back; it ensures strong consistency but poor performance. Whereas, Async replication is the method where the primary database is updated and acked with the success and in the mean time another process will replicate the data to the replication databases, this fall under category of weak to eventual consistency.
+
+There are two major types of replication:
+- One-directional where primary receives all the queries for data modification or query and it will update the golden source of truth and then the changes are repicated across all the replication databases.
+- Bi-directional where there are multiple primary sources and any one of them can receives the data updates and others will act as follower and all will get replicated with the same data eventually.
+
+```postgresql
+
+CREATE TABLE EMPLOYEE (
+    emp_id numeric,
+    name varchar(100),
+    salary double precision,
+    age numeric,
+    constraint pk_e_id primary key (emp_id)
+);
+
+CREATE TABLE EMPLOYEE_REPLICA (
+                        emp_id numeric,
+                        name varchar(100),
+                        salary double precision,
+                        age numeric,
+                        constraint pk_e_id primary key (emp_id)
+);
+
+CREATE OR REPLACE FUNCTION replicate_employee_replica() RETURNS TRIGGER 
+LANGUAGE plpgsql AS $$
+BEGIN 
+    IF (TG_OP == 'INSERT') THEN
+        INSERT INTO EMPLOYEE_REPLICA (emp_id, name, salary, age) VALUES (NEW.emp_id, NEW.name, NEW.salary, NEW.age); RETURN NEW;
+    ELSIF (TG_OP == 'UPDATE') THEN
+        UPDATE EMPLOYEE_REPLICA SET emp_id = NEW.emp_id, name = NEW.name, salary = NEW.salary, age = NEW.age where emp_id = NEW.emp_id; RETURN NEW;
+    ELSE
+        DELETE FROM EMPLOYEE_REPLICA where emp_id = NEW.emp_id; RETURN NEW;
+    END IF;
+END; $$;
+
+CREATE OR REPLACE TRIGGER employee_replica_trigger 
+    AFTER INSERT OR UPDATE OR DELETE ON EMPLOYEE FOR EACH ROW EXECUTE PROCEDURE replicate_employee_replica();
+
+insert into EMPLOYEE (emp_id, name, salary, age) values (1,'Rohit Raj',300000.00,35); 
+```
+### Aggregate Functions
+The most frequently used aggregator function:
+- SUM(column_name) is used for calculating the sum by totaling all the non-NULL numeric values of the column. `SELECT SUM(column_name) from table_1`.
+- COUNT(expression) is used for counting the number of rows including NULL values in the column.`SELECT COUNT(*) from table_1`.
+- AVG(column_name) is used to calculate the average of all the numeric columns (excluding non-NULL) values.
+- MIN (column_name) is used to find the minimum value of the column (numeric, string, date, etc.)
+- MAX(column_name) is used to find the maximum value of the column (numeric, string, date, etc.)
+- GROUP BY and HAVING is used to group the column not included in the aggregation function. `SELECT name, department, count(*) from EMPLOYEE group by name, department having COUNT(*) > 1`
+- ARRAY_AGG is used to convert the list of values as a comma-seperated values in the same row. `SELECT name, ARRAY_AGG(DISTINCT department ORDER BY department) from EMPLOYEE GROUP BY name HAVING COUNT(department) > 1`
+- STRING_AGG is used to convert the list of text values as a passed delimiter in the same row. `SELECT name, STRING_AGG(department,', ' ORDER BY department ) as departments from EMPLOYEE GROUP BY name having COUNT(department) > 1`
+
+
+### Window Functions
+
+Basic Syntax of the Windows function is as below
+```postgresql
+-- window_function() OVER ([PARTITION BY partition_expression] [ORDER BY sort_expression])
+``` 
+- RANK is used to get the new column of rank for the columns based on the values. `SELECT RANK() OVER(PARTITION BY name, department ORDER BY department) as dept_name_rank from EMPLOYEE`, in RANK() if two rows are ties then the fourth row will be not the consecutive numbers (1,2,2,4) (3 is missing)
+- DENSE_RANK() is used to get the new column of rank for the columns based on values. `SELECT DENSE_RANK() OVER (PARTITION BY name, department ORDER BY department) as dept_name_dense_rank from EMPLOYEE`, in DENSE_RANK() if two rows are ties then the fourth row will be consecutive numbers (1,2,2,3).
+- ROW_NUMBER() is used to get the sequential numbers of the rows within partition without considering the ties. `SELECT ROW_NUMBER() OVER (PARTITION BY name, department ORDER BY department) as row_num from EMPLOYEE`, in ROW_NUMBER() ties are assigned sequential values by ignoring the ties. (1,2,3,4) Ignoring ties.
+
+**In all the above example as we are partitioning by (name, department) then all the rows will be assigned values after partiotining using (name and department).**
 
 **2. How to create a re-usable pool for connecting with postgreSQL in python?**
 ```python
@@ -88,8 +459,8 @@ We use `Mongo` as non-relational DB throughout this tutorial for any system desi
 **Mongo** is a No-SQL database that contains Documents as records along with the unique identified auto-generated by the system.
 
 **1. What are the components of MongoDB?**
-- **Collection** -> Collection is the logical group of the data similar to tables in RDBMS.
-- **Document** -> Document is the indiviual row of the data in the collection, it is similar to row in a RDBMS table.
+- **Collection** → Collection is the logical group of the data similar to tables in RDBMS.
+- **Document** → Document is the indiviual row of the data in the collection, it is similar to row in a RDBMS table.
 
 **Usage of MongoDB - Scenarios**
 
