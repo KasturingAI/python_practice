@@ -1,29 +1,9 @@
-class RegistryMeta(type):
-    _registry = {}
-    def __new__(cls, name, bases, attrs):
-        print(f'Invoking for {name},{bases} and {attrs}')
-        new_class = super().__new__(cls,name,bases, attrs)
+from redis import Redis
 
-        if name != 'PaymentProcessor':
-            cls._registry[name] = new_class
-        return new_class
-
-class PaymentProcessor(metaclass=RegistryMeta):
-    def process(self): pass
-
-class PayPal(PaymentProcessor):
-    def process(self):
-        print('Paypal Processor')
-
-class Swift(PaymentProcessor):
-    def process(self):
-        print('Swift Payment Processor')
-
-class Paytm(PaymentProcessor):
-    def process(self):
-        print('Paytm Payment Processor')
-
-print(f'Available Payment Modes {RegistryMeta._registry.keys()}')
-
-invoke_processor = RegistryMeta._registry['Paytm']
-invoke_processor().process()
+client = Redis(host='127.0.0.1',port=6379,db=0, decode_responses=True)
+client.config_set('maxmemory-policy','allkeys-lru')
+print(client.config_get('maxmemory-policy'))
+client.config_set('maxmemory-policy','allkeys-lfu')
+print(client.config_get('maxmemory-policy'))
+client.config_set('maxmemory-policy','allkeys-random')
+print(client.config_get('maxmemory-policy'))

@@ -695,25 +695,300 @@ def create_redis():
 
 ```
 
-2. **How to set key-value in Redis Cache?**
+**Insertion and Retrieval Commands in Redis**
+
+| Command     | Syntax                                   | Description                                                                                                                                                                                      | Usage                                                                           |
+|-------------|------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------|
+| SET         | SET <key> <value>                        | Store a record of key-value pair in Redis                                                                                                                                                        | SET apple 350                                                                   |
+| GET         | GET <key>                                | Get the value of the stored key in Redis                                                                                                                                                         | GET apple                                                                       |
+| SETEX       | SETEX <key> <seconds> <value>            | Stores the key-value pair in redis for given time to live seconds                                                                                                                                | SETEX apple 20 350                                                              |
+| PSETEX      | PSETEX <key> <milliseconds> <value>      | Stores the key-value pair in redis similar to SETEX but time is provided in milliseconds                                                                                                         | PSETEX apple 20000 350                                                          |
+| SETNX       | SETNX <key> <value>                      | It is used to set the key-value pair (NO UPDATE) if the key is not already present in the redis, if key already present in the cache then there is no effect or update on the existing key-value | SET apple 350 --> GET apple --> 350 ---> SETNX apple 450 ---> GET apple --> 350 |
+| STRLEN      | STRLEN <key>                             | Returns the length of the value of the particular key                                                                                                                                            | STRLEN apple --> Returns 3                                                      |
+| MSET        | MSET <key_1> <value_1> <key_2> <value_2> | It is same as SET and it is used to set or save multiple key-value pair in single run                                                                                                            | MSET apple 350 banana 450                                                       |
+| MGET        | MGET <key_1> <key_2>                     | Returns the values of the keys passed in GET in the specific order                                                                                                                               | MGET apple banana                                                               |
+
+
+**String Commands** 
+
+| Command     | Syntax                                   | Description                                                                                                                                                                                      | Usage                                                                           |
+|-------------|------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------|
+| KEYS        | KEYS                                     | Returns the keys stored in the current redis session KEYS --> Returns all the keys present in the Redis                                                                                          | KEYS --> Returns all the keys present in the Redis                              |
+| INCR        | INCR <key>                               | This command is used to increment the value of the given by 1                                                                                                                                    | INC apple --> Returns 351 (Earlier was 350)                                     |
+| INCRBY      | INCRBY <key> <incr_value>                | This command is used to increment the value of the key by the user-provided value                                                                                                                | INCRBY apple 50 --> Returns 400 (Assuming earlier was 350)                      |
+| INCRBYFLOAT | INCRBYFLOAT <key> <incr_value_float>     | This command is used to increment the value of the key by the user-provided float value                                                                                                          | INCRBYFLOAT apple 50.55 --> Returns 400.55 (Assuming it was 350 earlier)        |
+| DECR        | DECR <key>                               | Decrements count by 1 for the given key                                                                                                                                                          | DECR apple --> Return 349 (assuming it was 350)                                 |
+| DECRBY      | DECRBY <key> <decr_value>                | This command decrement the value of the key by given value                                                                                                                                       | DECRBY apple 50 --> Return 300 (Assuming it was 350)                            |
+| DEL         | DEL <key>                                | This command deletes the key from the redis                                                                                                                                                      | DEL apple --> GET apple will return nil                                         |
+| FLUSHALL    | FLUSHALL                                 | This comman is for bulk deleting all the keys present in the redis                                                                                                                               | FLUSHALL --> Remove all the keys from the redis memory                          |
+
+```python
+import time
+from redis import Redis
+
+
+client = Redis(host='127.0.0.1',port=6379,db=0, decode_responses=True)
+
+# Set and Get
+key = 'number_1'
+print(f'Setting {key} value ')
+client.set(key,'1')
+print(f'Getting value of {key} from Cache {client.get(key)}')
+print('\n')
+
+
+key = 'number_ex_1'
+## SetEx
+print(f'Setting {key} value with TTL of 1 seconds')
+client.setex(key,1,1)
+print(f'Getting value of {key} from Cache {client.get(key)}')
+print('Sleeping for 2 seconds ')
+time.sleep(2)
+print(f'Getting value of {key} from Cache {client.get(key)}')
+print('\n')
+
+
+key = 'number_pset_ex_1'
+print(f'Setting {key} value with TTL of 1000 milliseconds')
+client.psetex(key,1000,1)
+print(f'Getting value of {key} from Cache {client.get(key)}')
+print('Sleeping for 2 seconds ')
+time.sleep(2)
+print(f'Getting value of {key} from Cache {client.get(key)}')
+print('\n')
+
+key = 'number_set_nx_1'
+print(f'Setting {key} value with NX option')
+client.set(key,1)
+print(f'Getting value of {key} from Cache {client.get(key)}')
+print('Setting again for the same key with different value ')
+client.setnx(key,2)
+print(f'Getting value of {key} from Cache {client.get(key)}')
+print(f'Length of the value of the {key} is {client.strlen(key)}')
+print('\n')
+
+mappings = {
+    'user_1':'Rohit Raj',
+    'user_2':'Pooja Gupta',
+    'user_3': 'Kaashvi Raj',
+    'user_4': 'John Paul'
+}
+client.mset(mappings)
+print(client.mget(['user_1','user_2','user_3','user_4']))
+print('\n')
+
+key = 'number_1'
+print(f'List all the Keys in current Session {client.keys()}')
+client.incrby(name=key,amount=1)
+incremented_value = client.get(key)
+print(f'Increment the value of key number_1 by 1 and value is {incremented_value}')
+
+key = 'xyz'
+incremented_float = client.get(key)
+print(f'Value for Key {key} before Incrementing {incremented_float}')
+client.incrbyfloat(key,3.5)
+incremented_float = client.get(key)
+print(f'Increment the value of key {key} by 1.5 and value is {incremented_float}')
+client.delete(key)
+client.setnx(key,1)
+decremented_by = client.decrby(key,5)
+print(f'Decremented value of the key {key} by 5.5 and current value is {decremented_by}')
+print('\n')
+print('Flush All all the keys from the current client session')
+resp = client.flushall()
+print(resp)
+print(f'List all the Keys in current Session {client.keys()}')
+
+"""
+O/P:
+Setting number_1 value 
+Getting value of number_1 from Cache 1
+
+
+Setting number_ex_1 value with TTL of 1 seconds
+Getting value of number_ex_1 from Cache 1
+Sleeping for 2 seconds 
+Getting value of number_ex_1 from Cache None
+
+
+Setting number_pset_ex_1 value with TTL of 1000 milliseconds
+Getting value of number_pset_ex_1 from Cache 1
+Sleeping for 2 seconds 
+Getting value of number_pset_ex_1 from Cache None
+
+
+Setting number_set_nx_1 value with NX option
+Getting value of number_set_nx_1 from Cache 1
+Setting again for the same key with different value 
+Getting value of number_set_nx_1 from Cache 1
+Length of the value of the number_set_nx_1 is 1
+
+
+['Rohit Raj', 'Pooja Gupta', 'Kaashvi Raj', 'John Paul']
+
+
+List all the Keys in current Session ['number_set_nx_1', 'number_1', 'user_4', 'user_2', 'xyz', 'user_3', 'user_1', 'numer_1']
+Increment the value of key number_1 by 1 and value is 2
+Value for Key xyz before Incrementing -4
+Increment the value of key xyz by 1.5 and value is -0.5
+Decremented value of the key xyz by 5.5 and current value is -4
+
+
+Flush All all the keys from the current client session
+True
+List all the Keys in current Session []
+"""
+```
+
+**List Commands** (In Redis List is the Linked List structure)
+
+| Command | Syntax                                           | Description                                                                                   | Usage                                                                                                                                                                      |
+|---------|--------------------------------------------------|-----------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| LPUSH   | LPUSH <key> <values...>                          | This command is used to insert the values against the key at the head of the List             | LPUSH fruits **apple banana orange** (**Insertion Order would be --> orange --> banana --> apple**)                                                                        |
+| LPUSHX  | LPUSHX <key> <values...>                         | This command is used to insert the values at the head of the list if the list exists          | LPUSHX fruits **pineapple** --> Returns "pineapple, apple, banana, orange"                                                                                                 |
+| LRANGE  | LRANGE <key> <start> <end>                       | This command list the elements present in the range                                           | LRANGE fruits 0 2 --> orange, banana, apple (all indexes inclusive)                                                                                                        |
+| LPOP    | LPOP <key>                                       | This command pop out the element from the list from left side of the list                     | LPOP fruits --> Return orange                                                                                                                                              |
+| RPUSH   | RPUSH <key> <values....>                         | This command is used to insert the values against the key in the list at the tail of the list | RPUSH fruits **apple banana orange** (**Insertion order would be apple, banana, orange**)                                                                                  |
+| RPOP    | RPOP <key>                                       | This command remove or pop the elements from the list from the tail side                      | RPOP fruits --> Returns orange                                                                                                                                             |
+| LLEN    | LLEN <key>                                       | This command is used to return the length of the list                                         | LLEN fruits --> Returns 3                                                                                                                                                  |
+| LINDEX  | LINDEX <key> <index>                             | This command is used to return the element present at the index in a list                     | LINDEX fruits 1 --> Returns banana                                                                                                                                         |
+| LSET    | LSET <key> <index> <value>                       | This command is used to set/update the value of the list at the index                         | LSET fruits 0 pineapple --> Return "pineapple, banana, orange"                                                                                                             | 
+| LINSERT | LINSERT <key> before/after <value> <pivot_index> | This command is used to insert the value before or after the pivot index in the list          | lpush numbers 1 2 3 4 5 7 8 9 10 --> lrange numbers 0 -1 --> 10, 9, 8, 7 , 5, 4, 3, 2, 1 --> linsert numbers 6 5 --> lrange numbers 0 -1 --> 10, 9, 8, 7, 6, 5, 4, 3, 2, 1 |
+
 ```python
 from redis import Redis
 
-def create_redis():
-    return Redis(host="127.0.0.1",port=6473,db=0,username="rohitraj",password="XXXXX",decode_responses=True)
 
-redis_client = create_redis()
-def _set(*,namespace, key, value,time_to_live):
-    redis_client.set(name=f'{namespace}:{key}',value=value,ex=time_to_live)
+client = Redis(host='127.0.0.1',port=6379,db=0, decode_responses=True)
+client.flushall()
+
+key = 'serial_numbers'
+print(f'Pushing Values to the List with key {key}')
+client.lpush(key,1,2,3)
+print(f'This is cyclic and will not throw any index exception instpite of accessing using index range out of the range as this is Linked List {client.lrange(key,0,10)}') # This is cyclic and will not throw any index exception.
+print(f'Elements popped from left is {client.lpop(key)}')
+print(f'This is cyclic and will not throw any index exception instpite of accessing using index range out of the range as this is Linked List {client.lrange(key,0,10)}') # This is cyclic and will not throw any index exception.
+print('\n')
 
 
-def _get(*, namespace, key):
-    redis_client.get(f'{namespace}:{key}')
+key = 'serial_numbers_push_x'
+print(f'PushX values to the non-existing list')
+client.lpushx(key,1,2,3,4,5)
+print(f'Inspite of adding the values it is not added as the List doesn\'t exists = {client.lrange(key,0,10)}') # This is cyclic and will not throw any index exception.
+print('\n')
+
+key = 'serial_numbers_r'
+print(f'Pushing the values to right ')
+client.rpush(key,1,2,3,4,5)
+print(f'Elements in {key} is {client.lrange(key,0,4)}')
+print(f'Elements to be popped from right is {client.rpop(key)}')
+print(f'Elements in {key} is {client.lrange(key,0,4)}')
+print('\n')
+
+print(f'Element at index 2 in the list is {client.lindex(key,2)}')
+print('Setting 30 at index 2 and re-checking')
+client.lset(key,2,30)
+print(f'Element at index 2 in the list is {client.lindex(key,2)}')
+print('Insert 40 after index 1')
+client.linsert(key,'after',30,40)
+print(f'Elements in {key} is {client.lrange(key,0,7)}')
+
+"""
+O/P:
+Pushing Values to the List with key serial_numbers
+This is cyclic and will not throw any index exception instpite of accessing using index range out of the range as this is Linked List ['3', '2', '1']
+Elements popped from left is 3
+This is cyclic and will not throw any index exception instpite of accessing using index range out of the range as this is Linked List ['2', '1']
+
+
+PushX values to the non-existing list
+Inspite of adding the values it is not added as the List doesn't exists = []
+
+
+Pushing the values to right 
+Elements in serial_numbers_r is ['1', '2', '3', '4', '5']
+Elements to be popped from right is 5
+Elements in serial_numbers_r is ['1', '2', '3', '4']
+
+
+Element at index 2 in the list is 3
+Setting 30 at index 2 and re-checking
+Element at index 2 in the list is 30
+Insert 40 after index 1
+Elements in serial_numbers_r is ['1', '2', '30', '40', '4']
+"""
 
 ```
 
-### Vector DB
+**Set Commands** (This is similar to List but doesn't allow duplicates)
 
+| Command   | Syntax                     | Description                                                                                       | Usage                                                                                                                     |
+|-----------|----------------------------|---------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------|
+| SADD      | SADD <key> <values...>     | This command it used to add the elements in the list with no duplicates                           | SADD fruits apple banana apple orange --> Return apple, banana, orange                                                    |
+| SMEMBERS  | SMEMBERS <key>             | This command is used to list down the members of the list                                         | SMEMBERS fruits --> Return all the elements of the List                                                                   |
+| SISMEMBER | SISMEMBER <key> <value>    | This command is used to check if the value if the member of the list                              | SISMEMBER fruits cake --> Return 0, SISMEMBER fruits apple --> Return 1                                                   |
+| ZADD      | ZADD <key> <score> <value> | This command is used to insert the values in the key based on the score                           | ZADD fruits 350 cake 350 apple 400 banana 50 orange --> Insertion would be --> 50 orange, 350 apple, 350 cake, 400 banana |
+| ZRANK     | ZRANK <key> <value>        | This command is used to find the rank of the element in the list (Lowest index means lowest rank) | ZRANK fruits apple                                                                                                        |
+
+```python
+from redis import Redis
+
+
+client = Redis(host='127.0.0.1',port=6379,db=0, decode_responses=True)
+client.flushall()
+
+key = 'serial_numbers'
+client.sadd(key,1,1,2,2,3,3,4,5,6)
+print(f'Elements present in the list with key {key} is {client.smembers(key)}')
+print(f'Check if 1 is member of {key}: {"YES" if client.sismember(key,1) == 1 else "NO"}')
+print(f'Check if 10 is member of {key}: {"YES" if client.sismember(key,10) == 1 else "NO"}')
+print('\n')
+mapping = {
+    'user_1':1,
+    'user_2':2,
+    'age_1': 34,
+    'age_2': 36
+}
+key = 'weighted_payload'
+client.zadd(key,mapping)
+
+"""
+O/P:
+Elements present in the list with key serial_numbers is {'1', '4', '5', '6', '3', '2'}
+Check if 1 is member of serial_numbers: YES
+Check if 10 is member of serial_numbers: NO
+
+"""
+```
+
+**Eviction Policy**
+Eviction is the strategy where the redis server will clear the space in case of memroy is full, there are different type of eviction policy:
+1. **noeviction**: As the name suggests, there is no eviction of the key-values by default, in case the memory is full and client inserts more values then it will throw an error.
+2. **lru**: Least Recently used, if the key_1 is used 15 minutes back and key_2 is used 16 minutes back then key_2 will be evicted.
+3. **lfu**: Least frequently used, if the key_1 is used 12 times in past and key_2 is used 15 times in past, then key_1 will be evicted.
+4. **random**: Where any random keys will be evicted in case of max memory reached.
+
+```python
+from redis import Redis
+
+client = Redis(host='127.0.0.1',port=6379,db=0, decode_responses=True)
+client.config_set('maxmemory-policy','allkeys-lru')
+print(client.config_get('maxmemory-policy'))
+client.config_set('maxmemory-policy','allkeys-lfu')
+print(client.config_get('maxmemory-policy'))
+client.config_set('maxmemory-policy','allkeys-random')
+print(client.config_get('maxmemory-policy'))
+
+"""
+O/P:
+{'maxmemory-policy': 'allkeys-lru'}
+{'maxmemory-policy': 'allkeys-lfu'}
+{'maxmemory-policy': 'allkeys-random'}
+"""
+```
+
+### Vector DB
+**TODO:// We will do this section later.
 
 ### DB Replication
 Replication is referred to as maintaining the multiple copies of the data, often distributed globally, and the primary motive of Replication of the Data is to meet the following features in any system:
