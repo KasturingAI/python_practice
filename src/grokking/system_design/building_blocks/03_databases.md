@@ -683,7 +683,7 @@ O/P:
 ```
 
 ### Cache (Redis)
-Cache is mostly getting used for read-heavy application where strong consistency can be compromised over high availability. It stores the data in the form of a key-value pair and can be accessed by the application to get the data rather than reading it directly from the primary source. It is mostly getting used when the data is rarely changing, and little inconsistency is acceptable given that ttl (time-to-live) is set to some value where data will refresh in the cache in the given iterval of time.
+Cache is mostly getting used for read-heavy applications where strong consistency can be compromised over high availability. It stores the data in the form of a key-value pair and can be accessed by the application to get the data rather than reading it directly from the primary source. It is mostly getting used when the data is rarely changing, and little inconsistency is acceptable given that ttl (time-to-live) is set to some value where data will refresh in the cache in the given iterval of time.
 
 **Redis**
 1. **How to initialize a Redis Cache Instance in python?**
