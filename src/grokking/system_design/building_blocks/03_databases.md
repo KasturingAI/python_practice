@@ -1051,3 +1051,125 @@ There are three algorithms for data replication models:
 2. Multi-leader replication
 3. Peer-to-Peer replication
 
+**Single Leader replication** → In a single leader replication one node is designated as primary, and other nodes are assigned as secondary nodes known as follower.
+There are three types of single leader replication models:
+
+- Statement-based replication → This type of primary-secondary replication model, the primary node used to write the SQL statement to the logs and all the secondary nodes reads the SQL from the log and re-executes the statement, major drawback was the functions like timestamp() or NOW() which gives current execution timestamp was differing in the different nodes based on the time it executed.
+- Write-ahead logs (WAL) replication → It writes transactions directly to the logs and other nodes used to read the data from the WAL, and secondary nodes replicate all the transactions into their node.
+- Logical replication → It captures the changes at the row level and captures the change in bytes of the row data and replicates the changes to the secondary nodes.
+
+**Common problem using asynchronous primary-secondary replication:** (**Solution is to have read your own writing**)
+
+1. Data loss → If primary crashes the data propagating writes, the data will be lost.
+2. Inconsistent Reads → A user might write the data and reads from the lagging follower, get the inconsistency in the reads of the data.
+
+**Multi-Leader replication**
+In this replication method there are more than single primary nodes which have their own secondary nodes, where these primaries receive the updates from the users and replciate across entire members (including other primary and secondary). A common problem in this architecture is if different users send the update on the same profile then it may cause dual-update and inconsistency in the data.
+To resolve this, we can use strategy whre **Last Write Wins** → If multiple users write the same records, then last udpate wins.
+
+**Peer-to-Peer Replication**
+
+It is a type of replication method where there is no primary and secondary; the infromation will be mined into the network using voting mechaism using Quorum, where quorum determines the minimum number of votes for the transaction to succeed within the network. 
+
+W → minimum nodes that must acknoledge the writes.
+R -> minimum nodes queried the data that is consistent.
+(W+R) > n (Number of Nodes replicas)
+
+
+### Data Partitioning 
+Database partitioning or sharding can be defined as the split of the data into chunks so that for a large volume of the data it can split and distributed over different nodes rahter than creating a bottleneck for the single node to carter entire data.
+There are two types of Data Partitioning:
+
+- Vertical Sharding → Where larger columns are distributed over different nodes, for example -> 
+
+**Employee**: 
+
+| id | Name   | Photos    | Details   |
+|----|--------|-----------|-----------| 
+| 1  | name_1 | photos_1  | detials_1 |
+| 2  | name_2 | <photos_2 | detials_2 |
+| 3  | name_3 | <photos_3 | detials_3 |
+
+```mermaid
+flowchart TD
+    Employee_Vertical_Name[`
+    <table style='width:100%;height:100%;text-align: left;'>
+        <thead>
+            <tr><th> ID </th> <th> Name </th></tr>
+        </thead>
+        <tr> <th>1 </th><th> Name 1 </th> </tr>
+        <tr> <th>2 </th><th> Name 2 </th> </tr>
+        <tr> <th>3 </th><th> Name 3 </th> </tr> 
+    </table>
+    `]
+
+      Employee_Vertical_Photos[`
+          <table style='width:100%;height:100%;text-align: left;'>
+          <thead>
+          <tr><th> ID </th> <th> Photos </th></tr>
+          </thead>
+          <tr> <th>1 </th><th> Photos 1 </th> </tr>
+          <tr> <th>2 </th><th> Photos 2 </th> </tr>
+          <tr> <th>3 </th><th> Photos 3 </th> </tr>
+          </table>
+      `]
+
+        Employee_Vertical_Details[`
+        <table style='width:100%;height:100%;text-align: left;'>
+        <thead>
+        <tr><th> ID </th> <th> Details </th></tr>
+        </thead>
+        <tr> <th>1 </th><th> Details 1 </th> </tr>
+        <tr> <th>2 </th><th> Details 2 </th> </tr>
+        <tr> <th>3 </th><th> Details 3 </th> </tr>
+        </table>
+        `]
+```
+
+- Horizontal Sharding → Where the entire columns are split into chunks (row-wise) and partitioned based on the certain keys like hash() so that one sub-set of the data lies within the node 1 and another sub-set of the data lies within the another set of node.
+
+- **Employee**:
+
+| id | Name   | Photos    | Details   |
+|----|--------|-----------|-----------| 
+| 1  | name_1 | photos_1  | detials_1 |
+| 2  | name_2 | <photos_2 | detials_2 |
+| 3  | name_3 | <photos_3 | detials_3 |
+
+```mermaid
+flowchart TD
+        Employee_Horizontal_chunk_1[`
+        <table style='width:100%;height:100%;text-align: left;'>
+        <thead>
+        <tr><th> ID </th><th> Name </th><th> Photos </th><th> Details </th></tr>
+        </thead>
+        <tr> <th>1 </th><th> Name 1 </th><th> Photos 1 </th><th> Details 1 </th> </tr>
+        </table>
+      `]
+
+        Employee_Horizontal_chunk_2[`
+        <table style='width:100%;height:100%;text-align: left;'>
+        <thead>
+        <tr><th> ID </th><th> Name </th><th> Photos </th><th> Details </th></tr>
+        </thead>
+        <tr> <th>1 </th><th> Name 2 </th><th> Photos 2 </th><th> Details 2 </th> </tr>
+        </table>
+        `]
+
+        Employee_Horizontal_chunk_3[`
+        <table style='width:100%;height:100%;text-align: left;'>
+        <thead>
+        <tr><th> ID </th><th> Name </th><th> Photos </th><th> Details </th></tr>
+        </thead>
+        <tr> <th>1 </th><th> Name 3 </th><th> Photos 3 </th><th> Details 3 </th> </tr>
+        </table>
+        `]
+```
+
+**How to compute the number of Shards?**
+
+Total Capacity of Node = 10 GB
+Total Number of Records = 50 GB
+Shards = 50/10 = 5 Shards
+
+**Zookeeper** is an orchestration table that keeps indexes of the records which belongs to the partition and while quering the data the pointer can point to right shard and get the data to keep read-performant.
