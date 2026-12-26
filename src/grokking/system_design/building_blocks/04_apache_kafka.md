@@ -138,5 +138,9 @@ topic_value = create_topic('python_kafka_topic')
 ***Producer**
 - Create a Producer using Confluent_kafka
 - Produce the message
-- Flush the message to Topic 
+- Flush the message to Topic
+
+```python
+
+```
 
